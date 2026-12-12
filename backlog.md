@@ -160,11 +160,11 @@ Hay tres roles, que se pueden rotar:
 Objetivo: los tres pueden trabajar en paralelo a partir de mañana sin
 bloquearse entre sí.
 
-### Tarea 0.1: Contrato de la traza y fixtures
+### Tarea 0.1 ✅: Contrato de la traza y fixtures
 
-- [ ] Escribir `docs/trace-format.md` con el formato de la sección 3: cada
+- [x] Escribir `docs/trace-format.md` con el formato de la sección 3: cada
   campo, cuándo aparece y un ejemplo por cada tipo de valor.
-- [ ] Escribir a mano tres fixtures en `shared/fixtures/`, cada una con su
+- [x] Escribir a mano tres fixtures en `shared/fixtures/`, cada una con su
   programa `.lua` al lado:
   - `hello`: dos `print` y una global.
   - `fact`: factorial recursivo de 3.
@@ -172,27 +172,27 @@ bloquearse entre sí.
 - **Hecho cuando:** los tres revisan y aprueban el PR. Desde aquí, cambiar el
   contrato requiere un PR que actualice el documento y las fixtures.
 
-### Tarea 0.2: Backend en Spring Boot con el intérprete intacto
+### Tarea 0.2 ✅: Backend en Spring Boot con el intérprete intacto
 
-- [ ] Convertir `backend/` en un proyecto Maven con Spring Boot 3 y Java 17.
+- [x] Convertir `backend/` en un proyecto Maven con Spring Boot 3 y Java 17.
   ANTLR se genera desde `grammar/` con el plugin de Maven.
-- [ ] Mover las clases del intérprete al paquete `lua.interp` sin cambiar su
+- [x] Mover las clases del intérprete al paquete `lua.interp` sin cambiar su
   comportamiento.
-- [ ] Hacer que `LuaTestCasesTest` y las pruebas unitarias corran con
+- [x] Hacer que `LuaTestCasesTest` y las pruebas unitarias corran con
   `mvn test`. `run_unit_tests.sh` y `build.sh` pueden quedar como envoltorios
   de Maven o eliminarse.
-- [ ] Añadir un endpoint `GET /api/health` que responda `ok`.
-- [ ] Actualizar el CI.
+- [x] Añadir un endpoint `GET /api/health` que responda `ok`.
+- [x] Actualizar el CI.
 - **Cambia en el comportamiento:** nada para el intérprete. Aparece un servidor
   HTTP.
 - **Pruebas:** las 45 actuales en verde con `mvn test`, más una prueba con
   `MockMvc` de `/api/health`.
 
-### Tarea 0.3: Esqueleto del frontend
+### Tarea 0.3 ✅: Esqueleto del frontend
 
-- [ ] Crear `frontend/` con React, Vite y Vitest. Configurar el proxy de `/api`
+- [x] Crear `frontend/` con React, Vite y Vitest. Configurar el proxy de `/api`
   hacia `localhost:8080`.
-- [ ] Hacer una página con tres zonas vacías (código, estado y consola) y un
+- [x] Hacer una página con tres zonas vacías (código, estado y consola) y un
   componente que carga una fixture y muestra cuántos pasos tiene.
 - **Pruebas:** una prueba de humo con Testing Library que renderiza la app con
   la fixture `hello` y encuentra el texto "N pasos".
