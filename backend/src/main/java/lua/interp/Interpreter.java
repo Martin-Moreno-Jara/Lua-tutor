@@ -20,7 +20,14 @@ public class Interpreter {
 
     // Parsea code y devuelve el chunk como función. env es la tabla de globales (_ENV).
     // chunkName: ruta del archivo, "stdin", o [string "..."] para load.
-    public static LuaFunction load(String code, final String chunkName, final LuaTable env) {
+    public static LuaFunction load(String code, String chunkName, LuaTable env) {
+        return load(code, chunkName, env, ExecutionObserver.NONE);
+    }
+
+    // Igual que load, pero observer recibe la línea de cada sentencia antes de ejecutarla
+    // (también las de las funciones definidas dentro del chunk).
+    public static LuaFunction load(String code, final String chunkName, final LuaTable env,
+                                   final ExecutionObserver observer) {
         LuaLexer lexer = new LuaLexer(CharStreams.fromString(code));
         LuaParser parser = new LuaParser(new CommonTokenStream(lexer));
         final LuaParser.Start_Context tree = parser.start_();
@@ -30,7 +37,7 @@ public class Interpreter {
                 CHUNK.set(chunkName);
                 LINE.set(0);
                 // Un Evaluator por ejecución: scope y varargs son locales a esta llamada.
-                Evaluator ev = new Evaluator(env, chunkName, new Scope(null), args);
+                Evaluator ev = new Evaluator(env, chunkName, new Scope(null), args, observer);
                 try {
                     ev.visit(tree);
                     return LuaValue.NONE;          // terminó sin 'return'

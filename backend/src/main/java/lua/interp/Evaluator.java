@@ -17,12 +17,15 @@ public class Evaluator extends LuaParserBaseVisitor<Object> {
     private final String chunkName;
     private Scope scope;                    // scope actual; cambia al entrar/salir de bloques
     private final LuaValue[] varargs;       // argumentos extra (...) de la función en curso
+    private final ExecutionObserver observer;   // avisado antes de cada sentencia
 
-    public Evaluator(LuaTable env, String chunkName, Scope scope, LuaValue[] varargs) {
+    public Evaluator(LuaTable env, String chunkName, Scope scope, LuaValue[] varargs,
+                     ExecutionObserver observer) {
         this.env = env;
         this.chunkName = chunkName;
         this.scope = scope;
         this.varargs = varargs;
+        this.observer = observer;
     }
 
     // ------------------------------------------------------------------
@@ -81,7 +84,10 @@ public class Evaluator extends LuaParserBaseVisitor<Object> {
     // Ejecuta una sentencia: fija la línea y, si sale un error de runtime sin
     // posición (los de Ops), le antepone "chunk:línea: " una sola vez (§5.3).
     private void exec(ParserRuleContext st) {
-        Interpreter.LINE.set(st.getStart().getLine());
+        int line = st.getStart().getLine();
+        Interpreter.LINE.set(line);
+        // Las sentencias vacías (';') no hacen nada: no son un paso.
+        if (!(st instanceof LuaParser.EmptyStatContext)) observer.beforeStatement(line);
         try {
             visit(st);
         } catch (LuaError e) {
@@ -256,7 +262,7 @@ public class Evaluator extends LuaParserBaseVisitor<Object> {
     // function (...) ... end usada como expresión: local f = function(x) ... end
     @Override
     public Object visitFunctionDefExp(LuaParser.FunctionDefExpContext ctx) {
-        return new LuaClosure(ctx.functiondef().funcbody(), scope, env, chunkName, false);
+        return new LuaClosure(ctx.functiondef().funcbody(), scope, env, chunkName, false, observer);
     }
 
     // local function f(...) ... end
@@ -265,7 +271,7 @@ public class Evaluator extends LuaParserBaseVisitor<Object> {
     @Override
     public Object visitLocalFunctionStat(LuaParser.LocalFunctionStatContext ctx) {
         Scope.Cell c = scope.declare(ctx.NAME().getText(), LuaNil.NIL);
-        c.value = new LuaClosure(ctx.funcbody(), scope, env, chunkName, false);
+        c.value = new LuaClosure(ctx.funcbody(), scope, env, chunkName, false, observer);
         return null;
     }
 
@@ -278,7 +284,7 @@ public class Evaluator extends LuaParserBaseVisitor<Object> {
         LuaParser.FuncnameContext fn = ctx.funcname();
         List<TerminalNode> names = fn.NAME();
         boolean isMethod = fn.COL() != null;
-        LuaClosure f = new LuaClosure(ctx.funcbody(), scope, env, chunkName, isMethod);
+        LuaClosure f = new LuaClosure(ctx.funcbody(), scope, env, chunkName, isMethod, observer);
 
         if (names.size() == 1) {
             assign(new Target(names.get(0).getText(), null, null), f);

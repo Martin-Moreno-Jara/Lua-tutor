@@ -13,6 +13,12 @@ public class Stdlib {
     // pairs, ipairs, next, collectgarbage, load, coroutine.{create,resume,yield},
     // table.{pack,unpack}, io.{write,stdin}, math.pi. _ENV apunta a esta tabla.
     public static LuaTable createGlobals() {
+        return createGlobals(System.out);
+    }
+
+    // Igual, pero print e io.write escriben en stdout (en vez de System.out). Así cada
+    // ejecución puede capturar su propia salida sin tocar la del proceso.
+    public static LuaTable createGlobals(final PrintStream stdout) {
         final LuaTable g = new LuaTable();
         set(g, "_G", g);
 
@@ -24,7 +30,7 @@ public class Stdlib {
                     sb.append(Ops.tostring(args[i]));
                 }
                 sb.append('\n');                 // nunca println: en Windows sería "\r\n"
-                out().print(sb);
+                stdout.print(sb);
                 return LuaValue.NONE;
             }
         });
@@ -223,7 +229,7 @@ public class Stdlib {
         // io.write(...): strings y números, sin separadores ni salto de línea.
         set(io, "write", new LuaFunction() {
             @Override public LuaValue[] call(LuaValue[] args) {
-                PrintStream out = out();
+                PrintStream out = stdout;
                 for (int i = 0; i < args.length; i++) {
                     LuaValue v = args[i];
                     if (v instanceof LuaString || v instanceof LuaInteger) {
@@ -278,8 +284,6 @@ public class Stdlib {
     }
 
     // ---- utilidades ----
-
-    private static PrintStream out() { return System.out; }
 
     private static void set(LuaTable t, String name, LuaValue v) {
         t.rawset(LuaValue.of(name), v);

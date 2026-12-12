@@ -206,10 +206,10 @@ línea resaltada y la consola, de punta a punta, aunque todavía sin variables.
 
 ### Tarea 1.1: Tracer mínimo y endpoint `/api/trace`
 
-- [ ] Definir una interfaz de observador que el `Evaluator` notifica antes de
+- [x] Definir una interfaz de observador que el `Evaluator` notifica antes de
   cada sentencia (el punto natural es `Evaluator.exec`, que ya fija la línea).
   Sin observador, el intérprete se comporta igual que antes.
-- [ ] Crear un `TraceRecorder` que, por cada notificación, guarda un paso con
+- [x] Crear un `TraceRecorder` que, por cada notificación, guarda un paso con
   `line`, `event: "line"` y `stdout` acumulado. Para eso hay que capturar la
   salida de `print` en un buffer por ejecución, no en `System.out`.
 - [ ] Crear `POST /api/trace`, que recibe `{code}`, ejecuta con un recorder
