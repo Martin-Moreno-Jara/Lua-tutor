@@ -1,0 +1,95 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import hello from '@fixtures/hello.json'
+import helloCode from '@fixtures/hello.lua?raw'
+import Visualizer from './Visualizer'
+import type { Trace } from './trace'
+
+// Fixture hello: 3 sentencias (líneas 1-3) + paso final "end" = 4 pasos.
+//   1: print("hola")   2: print("mundo")   3: saludo = "listo"
+
+function renderHello() {
+  return render(<Visualizer code={helloCode} trace={hello as unknown as Trace} />)
+}
+
+const codeRegion = () => screen.getByRole('region', { name: 'Código' })
+const consoleRegion = () => screen.getByRole('region', { name: 'Consola' })
+const lineNumber = (li: HTMLElement) => li.querySelector('.line-number')?.textContent
+
+/** Número de la línea resaltada, o null si no hay ninguna. */
+function currentLine(): string | null {
+  const marked = within(codeRegion())
+    .getAllByRole('listitem')
+    .filter((li) => li.getAttribute('aria-current') === 'true')
+  expect(marked.length).toBeLessThanOrEqual(1)
+  return marked.length === 1 ? (lineNumber(marked[0]) ?? null) : null
+}
+
+const button = (name: string) => screen.getByRole('button', { name })
+
+describe('Visualizer', () => {
+  it('tiene las tres zonas: código, estado y consola', () => {
+    renderHello()
+    expect(codeRegion()).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Estado' })).toBeInTheDocument()
+    expect(consoleRegion()).toBeInTheDocument()
+  })
+
+  it('muestra el código con su numeración de líneas', () => {
+    renderHello()
+    const lines = within(codeRegion()).getAllByRole('listitem')
+    expect(lines).toHaveLength(3)
+    expect(lineNumber(lines[0])).toBe('1')
+    expect(lines[0]).toHaveTextContent('print("hola")')
+    expect(lineNumber(lines[2])).toBe('3')
+    expect(lines[2]).toHaveTextContent('saludo = "listo"')
+  })
+
+  it('al empezar resalta la línea del primer paso e indica "Paso 1 de 4"', () => {
+    renderHello()
+    expect(currentLine()).toBe('1')
+    expect(screen.getByText('Paso 1 de 4')).toBeInTheDocument()
+    expect(consoleRegion()).not.toHaveTextContent('hola')
+  })
+
+  it('Siguiente cambia la línea resaltada, el contador y la consola', async () => {
+    renderHello()
+    await userEvent.click(button('Siguiente'))
+    expect(currentLine()).toBe('2')
+    expect(screen.getByText('Paso 2 de 4')).toBeInTheDocument()
+    expect(consoleRegion()).toHaveTextContent('hola')
+    expect(consoleRegion()).not.toHaveTextContent('mundo')
+  })
+
+  it('Último muestra el estado final: sin línea resaltada y con toda la salida', async () => {
+    renderHello()
+    await userEvent.click(button('Último'))
+    expect(currentLine()).toBeNull()
+    expect(screen.getByText('Paso 4 de 4')).toBeInTheDocument()
+    expect(consoleRegion()).toHaveTextContent('hola mundo')
+  })
+
+  it('Anterior y Primero retroceden', async () => {
+    renderHello()
+    await userEvent.click(button('Último'))
+    await userEvent.click(button('Anterior'))
+    expect(screen.getByText('Paso 3 de 4')).toBeInTheDocument()
+    expect(currentLine()).toBe('3')
+    await userEvent.click(button('Primero'))
+    expect(screen.getByText('Paso 1 de 4')).toBeInTheDocument()
+  })
+
+  it('los botones se deshabilitan en los extremos', async () => {
+    renderHello()
+    expect(button('Primero')).toBeDisabled()
+    expect(button('Anterior')).toBeDisabled()
+    expect(button('Siguiente')).toBeEnabled()
+    expect(button('Último')).toBeEnabled()
+
+    await userEvent.click(button('Último'))
+    expect(button('Siguiente')).toBeDisabled()
+    expect(button('Último')).toBeDisabled()
+    expect(button('Anterior')).toBeEnabled()
+    expect(button('Primero')).toBeEnabled()
+  })
+})

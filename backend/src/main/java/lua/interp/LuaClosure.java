@@ -13,14 +13,16 @@ public class LuaClosure extends LuaFunction {
     private final String chunkName;
     private final String[] params;
     private final boolean isVararg;
+    private final ExecutionObserver observer;
 
     // isMethod: definida con 'function a.b:m()', que agrega 'self' como primer parámetro.
     public LuaClosure(LuaParser.FuncbodyContext body, Scope captured, LuaTable env,
-                      String chunkName, boolean isMethod) {
+                      String chunkName, boolean isMethod, ExecutionObserver observer) {
         this.body = body;
         this.captured = captured;
         this.env = env;
         this.chunkName = chunkName;
+        this.observer = observer;
 
         // parlist: namelist (',' '...')? | '...' | (vacío)
         List<String> names = new ArrayList<String>();
@@ -49,7 +51,7 @@ public class LuaClosure extends LuaFunction {
             System.arraycopy(args, params.length, varargs, 0, varargs.length);
         }
 
-        Evaluator ev = new Evaluator(env, chunkName, scope, varargs);
+        Evaluator ev = new Evaluator(env, chunkName, scope, varargs, observer);
         try {
             ev.visit(body.block());
             return LuaValue.NONE;              // terminó sin 'return'

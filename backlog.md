@@ -204,17 +204,17 @@ bloquearse entre sí.
 Objetivo: escribir código, darle a Ejecutar y recorrer los pasos viendo la
 línea resaltada y la consola, de punta a punta, aunque todavía sin variables.
 
-### Tarea 1.1: Tracer mínimo y endpoint `/api/trace`
+### Tarea 1.1 ✅: Tracer mínimo y endpoint `/api/trace`
 
-- [ ] Definir una interfaz de observador que el `Evaluator` notifica antes de
+- [x] Definir una interfaz de observador que el `Evaluator` notifica antes de
   cada sentencia (el punto natural es `Evaluator.exec`, que ya fija la línea).
   Sin observador, el intérprete se comporta igual que antes.
-- [ ] Crear un `TraceRecorder` que, por cada notificación, guarda un paso con
+- [x] Crear un `TraceRecorder` que, por cada notificación, guarda un paso con
   `line`, `event: "line"` y `stdout` acumulado. Para eso hay que capturar la
   salida de `print` en un buffer por ejecución, no en `System.out`.
-- [ ] Crear `POST /api/trace`, que recibe `{code}`, ejecuta con un recorder
+- [x] Crear `POST /api/trace`, que recibe `{code}`, ejecuta con un recorder
   nuevo (cada petición está aislada) y devuelve `{status: "ok", steps}`.
-- [ ] Escribir el **DSL de aserciones de traza** para las pruebas, por ejemplo
+- [x] Escribir el **DSL de aserciones de traza** para las pruebas, por ejemplo
   `trace("…").step(2).hasLine(2).stdoutIs("a\n")`.
 - **Pruebas:**
   - `print("a")` seguido de `print("b")` da 3 pasos: líneas 1 y 2, y un paso
@@ -224,25 +224,25 @@ línea resaltada y la consola, de punta a punta, aunque todavía sin variables.
   - Dos peticiones seguidas no mezclan su salida.
   - Las 45 pruebas de regresión siguen pasando.
 
-### Tarea 1.2: Vista de código y navegación
+### Tarea 1.2 ✅: Vista de código y navegación
 
-- [ ] Mostrar el código con números de línea, resaltando la línea del paso
+- [x] Mostrar el código con números de línea, resaltando la línea del paso
   actual.
-- [ ] Añadir los botones Primero, Anterior, Siguiente y Último, y el indicador
+- [x] Añadir los botones Primero, Anterior, Siguiente y Último, y el indicador
   "Paso k de N". Los botones se deshabilitan en los extremos.
-- [ ] Añadir un panel de consola que muestra `stdout` del paso actual.
-- [ ] Separar la navegación como lógica pura, en un hook o reducer sin UI.
+- [x] Añadir un panel de consola que muestra `stdout` del paso actual.
+- [x] Separar la navegación como lógica pura, en un hook o reducer sin UI.
 - **Pruebas:**
   - En Vitest, el reducer no pasa de 0 ni de N-1, y Último lleva a N-1.
   - En Testing Library, con la fixture `hello`, al dar Siguiente cambia la línea
     resaltada y la consola.
 
-### Tarea 1.3: Editor y conexión con el backend
+### Tarea 1.3 ✅: Editor y conexión con el backend
 
-- [ ] Añadir un área de texto para escribir el código y los botones Ejecutar y
+- [x] Añadir un área de texto para escribir el código y los botones Ejecutar y
   Editar. Ejecutar llama a `/api/trace` y pasa a modo visualización; Editar
   vuelve al editor sin perder el código.
-- [ ] Mostrar un estado de carga y un mensaje si el backend no responde.
+- [x] Mostrar un estado de carga y un mensaje si el backend no responde.
 - **Pruebas:** con `fetch` simulado, Ejecutar envía el código y pasa a modo
   visualización con los pasos recibidos.
 - **Hecho cuando:** en local, escribir dos `print`, ejecutar y recorrer los
