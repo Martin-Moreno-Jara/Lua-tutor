@@ -204,7 +204,7 @@ bloquearse entre sí.
 Objetivo: escribir código, darle a Ejecutar y recorrer los pasos viendo la
 línea resaltada y la consola, de punta a punta, aunque todavía sin variables.
 
-### Tarea 1.1: Tracer mínimo y endpoint `/api/trace`
+### Tarea 1.1 ✅: Tracer mínimo y endpoint `/api/trace`
 
 - [x] Definir una interfaz de observador que el `Evaluator` notifica antes de
   cada sentencia (el punto natural es `Evaluator.exec`, que ya fija la línea).
@@ -214,7 +214,7 @@ línea resaltada y la consola, de punta a punta, aunque todavía sin variables.
   salida de `print` en un buffer por ejecución, no en `System.out`.
 - [x] Crear `POST /api/trace`, que recibe `{code}`, ejecuta con un recorder
   nuevo (cada petición está aislada) y devuelve `{status: "ok", steps}`.
-- [ ] Escribir el **DSL de aserciones de traza** para las pruebas, por ejemplo
+- [x] Escribir el **DSL de aserciones de traza** para las pruebas, por ejemplo
   `trace("…").step(2).hasLine(2).stdoutIs("a\n")`.
 - **Pruebas:**
   - `print("a")` seguido de `print("b")` da 3 pasos: líneas 1 y 2, y un paso

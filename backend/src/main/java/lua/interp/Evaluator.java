@@ -387,8 +387,19 @@ public class Evaluator extends LuaParserBaseVisitor<Object> {
 
     @Override
     public Object visitWhileStat(LuaParser.WhileStatContext ctx) {
+        int line = ctx.getStart().getLine();
         try {
-            while (evalOne(ctx.exp()).isTruthy()) visit(ctx.block());
+            boolean first = true;     // exec ya avisó la primera evaluación de la condición
+            while (true) {
+                if (!first) {
+                    // Cada vuelta vuelve a la condición: es un paso, y un error ahí es de esta línea.
+                    Interpreter.LINE.set(line);
+                    observer.beforeStatement(line);
+                }
+                first = false;
+                if (!evalOne(ctx.exp()).isTruthy()) break;
+                visit(ctx.block());
+            }
         } catch (ControlSignal.Break b) {
             // sale del bucle
         }

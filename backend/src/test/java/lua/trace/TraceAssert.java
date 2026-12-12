@@ -1,0 +1,85 @@
+package lua.trace;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * DSL de aserciones sobre la traza de un programa Lua. Ejecuta el programa con
+ * {@link TraceService} (sin HTTP) y permite afirmar sobre pasos concretos:
+ *
+ * <pre>
+ *   trace("print('a')\nprint('b')")
+ *       .hasStatus("ok").hasStepCount(3)
+ *       .step(2).hasLine(2).stdoutIs("a\n");
+ * </pre>
+ *
+ * Los pasos se numeran desde 1. Cuando una aserción falla, el mensaje dice qué paso, qué se
+ * esperaba y qué se obtuvo, y vuelca la traza completa. Los slices siguientes añaden aquí
+ * aserciones sobre pila, locales, globales y heap.
+ */
+public final class TraceAssert {
+
+    private final Trace trace;
+
+    private TraceAssert(Trace trace) {
+        this.trace = trace;
+    }
+
+    /** Ejecuta code y devuelve las aserciones sobre su traza. */
+    public static TraceAssert trace(String code) {
+        return new TraceAssert(new TraceService().run(code));
+    }
+
+    public TraceAssert hasStatus(String expected) {
+        if (!Objects.equals(expected, trace.status())) {
+            throw fail("status esperado " + expected + ", obtenido " + trace.status());
+        }
+        return this;
+    }
+
+    public TraceAssert hasStepCount(int expected) {
+        if (trace.steps().size() != expected) {
+            throw fail("se esperaban " + expected + " pasos, hay " + trace.steps().size());
+        }
+        return this;
+    }
+
+    /** Las líneas de todos los pasos, en orden (null para el paso final "end"). */
+    public TraceAssert linesAre(Integer... expected) {
+        List<Integer> actual = new java.util.ArrayList<Integer>();
+        for (Step s : trace.steps()) actual.add(s.line());
+        if (!actual.equals(Arrays.asList(expected))) {
+            throw fail("líneas esperadas " + Arrays.asList(expected) + ", obtenidas " + actual);
+        }
+        return this;
+    }
+
+    /** Aserciones sobre el paso n (desde 1). */
+    public StepAssert step(int n) {
+        if (n < 1 || n > trace.steps().size()) {
+            throw fail("no existe el paso " + n + "; la traza tiene " + trace.steps().size() + " pasos");
+        }
+        return new StepAssert(this, n, trace.steps().get(n - 1));
+    }
+
+    /** Falla con el mensaje y el volcado de la traza. */
+    AssertionError fail(String message) {
+        return new AssertionError(message + "\n" + dump());
+    }
+
+    private String dump() {
+        StringBuilder sb = new StringBuilder("traza (status=" + trace.status() + "):\n");
+        int i = 1;
+        for (Step s : trace.steps()) {
+            sb.append("  ").append(i++).append(") line=").append(s.line())
+              .append(" event=").append(s.event())
+              .append(" stdout=").append(quote(s.stdout())).append('\n');
+        }
+        return sb.toString();
+    }
+
+    private static String quote(String s) {
+        return "\"" + s.replace("\n", "\\n") + "\"";
+    }
+}
