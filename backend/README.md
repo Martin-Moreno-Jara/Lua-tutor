@@ -12,11 +12,14 @@ Nacional de Colombia.
 
 ## Ejecución
 
-1. Si no cuenta con el jar de antlr `antlr-4.13.2-complete.jar` en la carpeta lib, descargarlo e incluirlo ahí. [Link de descarga](https://www.antlr.org/download/antlr-4.13.2-complete.jar).
-2. Ejecutar el script `build.sh` para convertir los archivos de gramática en código de Java, y compilar dicho código
-3. Ejecutar el script `run_tests.sh` para constatar que el análisis léxico y sintáctico se hace adecuadamente para los casos de prueba considerados.
-4. Para generar el zip de entrega a UNCode, ejecutar `package.sh`. Crea `dist/lua-interpreter.zip` con las carpetas `src` y `lib`, y verifica que compile con Java 8.
-  
+Requiere JDK 17 o superior y Maven. Desde `backend/`:
+
+1. `mvn test` genera el parser a partir de la gramática (`src/main/antlr4/lua/interp/`), compila y corre todas las pruebas (unitarias, API, casos completos y secciones contra `lua5.4`).
+2. `mvn spring-boot:run` levanta el servidor en `http://localhost:8080`. Comprobación: `GET /api/health` responde `ok`.
+3. `./run_unit_tests.sh -c 03` corre solo un caso; ver `CLAUDE.md` §3.
+
+La entrega original a UNCode (Java 8, `build.sh`, `package.sh`) está en la rama `submission`.
+
 ## Observaciones
 
 ### Gramática
