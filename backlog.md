@@ -237,12 +237,12 @@ línea resaltada y la consola, de punta a punta, aunque todavía sin variables.
   - En Testing Library, con la fixture `hello`, al dar Siguiente cambia la línea
     resaltada y la consola.
 
-### Tarea 1.3: Editor y conexión con el backend
+### Tarea 1.3 ✅: Editor y conexión con el backend
 
-- [ ] Añadir un área de texto para escribir el código y los botones Ejecutar y
+- [x] Añadir un área de texto para escribir el código y los botones Ejecutar y
   Editar. Ejecutar llama a `/api/trace` y pasa a modo visualización; Editar
   vuelve al editor sin perder el código.
-- [ ] Mostrar un estado de carga y un mensaje si el backend no responde.
+- [x] Mostrar un estado de carga y un mensaje si el backend no responde.
 - **Pruebas:** con `fetch` simulado, Ejecutar envía el código y pasa a modo
   visualización con los pasos recibidos.
 - **Hecho cuando:** en local, escribir dos `print`, ejecutar y recorrer los

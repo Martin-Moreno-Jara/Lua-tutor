@@ -16,3 +16,8 @@ body { margin: 0; font-family: system-ui, sans-serif; }
 .line-number { width: 2ch; text-align: right; color: #888; user-select: none; }
 .line-text { white-space: pre; }
 .console { margin: 0; font-family: ui-monospace, monospace; white-space: pre-wrap; }
+.editor { flex: 1; display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; }
+.editor textarea { flex: 1; min-height: 20rem; font-family: ui-monospace, monospace; font-size: 0.95rem; padding: 0.5rem; resize: vertical; }
+.error { margin: 0; padding: 0.5rem 0.8rem; background: #fde8e8; border: 1px solid #e0a0a0; border-radius: 4px; color: #8a1c1c; }
+.app-header > button { padding: 0.25rem 0.9rem; cursor: pointer; }
+.app-header > button:disabled { cursor: default; }

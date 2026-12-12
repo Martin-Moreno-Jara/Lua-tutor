@@ -1,95 +1,124 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import hello from '@fixtures/hello.json'
-import helloCode from '@fixtures/hello.lua?raw'
 import App from './App'
-import type { Trace } from './trace'
 
-// Fixture hello: 3 sentencias (líneas 1-3) + paso final "end" = 4 pasos.
-//   1: print("hola")   2: print("mundo")   3: saludo = "listo"
+// La traza de la fixture hello tiene 4 pasos; la usamos como respuesta del backend simulado.
+const CODE = 'print("hola")\nprint("mundo")\nsaludo = "listo"'
 
-function renderHello() {
-  return render(<App code={helloCode} trace={hello as unknown as Trace} />)
+/** Simula la respuesta del backend. */
+function respondWith(body: unknown, init: { ok?: boolean; status?: number } = {}) {
+  return { ok: init.ok ?? true, status: init.status ?? 200, json: async () => body }
 }
 
-const codeRegion = () => screen.getByRole('region', { name: 'Código' })
-const consoleRegion = () => screen.getByRole('region', { name: 'Consola' })
-const lineNumber = (li: HTMLElement) => li.querySelector('.line-number')?.textContent
-
-/** Número de la línea resaltada, o null si no hay ninguna. */
-function currentLine(): string | null {
-  const marked = within(codeRegion())
-    .getAllByRole('listitem')
-    .filter((li) => li.getAttribute('aria-current') === 'true')
-  expect(marked.length).toBeLessThanOrEqual(1)
-  return marked.length === 1 ? (lineNumber(marked[0]) ?? null) : null
+function mockFetch(impl: () => Promise<unknown>) {
+  const fetchMock = vi.fn(impl)
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
 }
 
-const button = (name: string) => screen.getByRole('button', { name })
+const editor = () => screen.getByRole('textbox', { name: 'Código fuente' }) as HTMLTextAreaElement
+const run = () => userEvent.click(screen.getByRole('button', { name: /Ejecutar|Ejecutando/ }))
 
-describe('App', () => {
-  it('tiene las tres zonas: código, estado y consola', () => {
-    renderHello()
-    expect(codeRegion()).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Estado' })).toBeInTheDocument()
-    expect(consoleRegion()).toBeInTheDocument()
+afterEach(() => vi.unstubAllGlobals())
+
+describe('App: flujo editor → visualización', () => {
+  it('empieza en el editor, con el código inicial y sin controles de pasos', () => {
+    render(<App initialCode={CODE} />)
+    expect(editor().value).toBe(CODE)
+    expect(screen.getByRole('button', { name: 'Ejecutar' })).toBeEnabled()
+    expect(screen.queryByRole('button', { name: 'Siguiente' })).not.toBeInTheDocument()
   })
 
-  it('muestra el código con su numeración de líneas', () => {
-    renderHello()
-    const lines = within(codeRegion()).getAllByRole('listitem')
-    expect(lines).toHaveLength(3)
-    expect(lineNumber(lines[0])).toBe('1')
-    expect(lines[0]).toHaveTextContent('print("hola")')
-    expect(lineNumber(lines[2])).toBe('3')
-    expect(lines[2]).toHaveTextContent('saludo = "listo"')
+  it('Ejecutar envía el código al backend por POST /api/trace', async () => {
+    const fetchMock = mockFetch(async () => respondWith(hello))
+    render(<App initialCode="" />)
+    fireEvent.change(editor(), { target: { value: CODE } })
+    await run()
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const [url, options] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+    expect(url).toBe('/api/trace')
+    expect(options.method).toBe('POST')
+    expect(new Headers(options.headers).get('Content-Type')).toBe('application/json')
+    expect(JSON.parse(options.body as string)).toEqual({ code: CODE })
   })
 
-  it('al empezar resalta la línea del primer paso e indica "Paso 1 de 4"', () => {
-    renderHello()
-    expect(currentLine()).toBe('1')
-    expect(screen.getByText('Paso 1 de 4')).toBeInTheDocument()
-    expect(consoleRegion()).not.toHaveTextContent('hola')
-  })
+  it('con la respuesta pasa a visualización con los pasos recibidos', async () => {
+    mockFetch(async () => respondWith(hello))
+    render(<App initialCode={CODE} />)
+    await run()
 
-  it('Siguiente cambia la línea resaltada, el contador y la consola', async () => {
-    renderHello()
-    await userEvent.click(button('Siguiente'))
-    expect(currentLine()).toBe('2')
+    expect(await screen.findByText('Paso 1 de 4')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: 'Código fuente' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
     expect(screen.getByText('Paso 2 de 4')).toBeInTheDocument()
-    expect(consoleRegion()).toHaveTextContent('hola')
-    expect(consoleRegion()).not.toHaveTextContent('mundo')
   })
 
-  it('Último muestra el estado final: sin línea resaltada y con toda la salida', async () => {
-    renderHello()
-    await userEvent.click(button('Último'))
-    expect(currentLine()).toBeNull()
-    expect(screen.getByText('Paso 4 de 4')).toBeInTheDocument()
-    expect(consoleRegion()).toHaveTextContent('hola mundo')
+  it('Editar vuelve al editor conservando el código', async () => {
+    mockFetch(async () => respondWith(hello))
+    render(<App initialCode="" />)
+    fireEvent.change(editor(), { target: { value: CODE } })
+    await run()
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }))
+
+    expect(editor().value).toBe(CODE)
+    expect(screen.queryByText(/Paso \d+ de/)).not.toBeInTheDocument()
   })
 
-  it('Anterior y Primero retroceden', async () => {
-    renderHello()
-    await userEvent.click(button('Último'))
-    await userEvent.click(button('Anterior'))
-    expect(screen.getByText('Paso 3 de 4')).toBeInTheDocument()
-    expect(currentLine()).toBe('3')
-    await userEvent.click(button('Primero'))
-    expect(screen.getByText('Paso 1 de 4')).toBeInTheDocument()
+  it('mientras espera muestra "Ejecutando…" y no deja ejecutar dos veces', async () => {
+    let resolve!: (r: unknown) => void
+    const fetchMock = mockFetch(() => new Promise((r) => { resolve = r }))
+    render(<App initialCode={CODE} />)
+    await run()
+
+    const busy = screen.getByRole('button', { name: 'Ejecutando…' })
+    expect(busy).toBeDisabled()
+    await userEvent.click(busy)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    resolve(respondWith(hello))
+    expect(await screen.findByText('Paso 1 de 4')).toBeInTheDocument()
   })
 
-  it('los botones se deshabilitan en los extremos', async () => {
-    renderHello()
-    expect(button('Primero')).toBeDisabled()
-    expect(button('Anterior')).toBeDisabled()
-    expect(button('Siguiente')).toBeEnabled()
-    expect(button('Último')).toBeEnabled()
+  it('si el backend no responde avisa, conserva el código y deja volver a intentar', async () => {
+    mockFetch(async () => { throw new TypeError('Failed to fetch') })
+    render(<App initialCode={CODE} />)
+    await run()
 
-    await userEvent.click(button('Último'))
-    expect(button('Siguiente')).toBeDisabled()
-    expect(button('Último')).toBeDisabled()
-    expect(button('Anterior')).toBeEnabled()
-    expect(button('Primero')).toBeEnabled()
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo conectar con el backend')
+    expect(editor().value).toBe(CODE)
+    expect(screen.getByRole('button', { name: 'Ejecutar' })).toBeEnabled()
+  })
+
+  it('si el servidor responde con error lo indica con el código HTTP', async () => {
+    mockFetch(async () => respondWith({}, { ok: false, status: 500 }))
+    render(<App initialCode={CODE} />)
+    await run()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('500')
+    expect(editor().value).toBe(CODE)
+  })
+
+  it.each([502, 503, 504])('un %i (el proxy no alcanza al backend) se explica como backend caído', async (status) => {
+    mockFetch(async () => respondWith({}, { ok: false, status }))
+    render(<App initialCode={CODE} />)
+    await run()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo conectar con el backend')
+  })
+
+  it('un intento exitoso después de un fallo quita el aviso', async () => {
+    const fetchMock = vi.fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(respondWith(hello))
+    vi.stubGlobal('fetch', fetchMock)
+    render(<App initialCode={CODE} />)
+    await run()
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    await run()
+
+    expect(await screen.findByText('Paso 1 de 4')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

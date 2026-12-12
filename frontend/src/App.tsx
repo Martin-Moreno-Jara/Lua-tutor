@@ -1,45 +1,54 @@
+import { useState } from 'react'
 import type { Trace } from './trace'
-import { useNavigation } from './useNavigation'
-import CodeView from './CodeView'
-import Controls from './Controls'
-import ConsolePanel from './ConsolePanel'
+import { BackendError, fetchTrace } from './api'
+import Visualizer from './Visualizer'
 import './App.css'
 
 interface AppProps {
-  /** Texto del programa que produjo la traza. */
-  code: string
-  /** Traza a mostrar. Por ahora viene de una fixture; desde la tarea 1.3, del backend. */
-  trace: Trace
+  /** Código con el que arranca el editor. */
+  initialCode?: string
 }
 
-export default function App({ code, trace }: AppProps) {
-  const nav = useNavigation(trace.steps.length)
-  const step = trace.steps[nav.index]
+/** Dos modos: editar el programa o recorrer la traza de su ejecución. */
+export default function App({ initialCode = '' }: AppProps) {
+  const [code, setCode] = useState(initialCode)
+  const [trace, setTrace] = useState<Trace | null>(null)
+  const [running, setRunning] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function run() {
+    if (running) return
+    setRunning(true)
+    setError(null)
+    try {
+      setTrace(await fetchTrace(code))
+    } catch (e) {
+      setError(e instanceof BackendError ? e.message : 'Error inesperado al ejecutar el programa.')
+    } finally {
+      setRunning(false)
+    }
+  }
+
+  if (trace) {
+    return <Visualizer code={code} trace={trace} onEdit={() => setTrace(null)} />
+  }
 
   return (
     <div className="app">
       <header className="app-header">
         <h1>Visualizador de Lua</h1>
-        <Controls
-          index={nav.index}
-          count={trace.steps.length}
-          canBack={nav.canBack}
-          canForward={nav.canForward}
-          onNavigate={nav.go}
-        />
+        <button onClick={run} disabled={running}>
+          {running ? 'Ejecutando…' : 'Ejecutar'}
+        </button>
       </header>
-      <main className="app-main">
-        <section className="zone" aria-label="Código">
-          <h2>Código</h2>
-          <CodeView code={code} currentLine={step?.line ?? null} />
-        </section>
-        <section className="zone" aria-label="Estado">
-          <h2>Estado</h2>
-        </section>
-        <section className="zone zone-console" aria-label="Consola">
-          <h2>Consola</h2>
-          <ConsolePanel stdout={step?.stdout ?? ''} />
-        </section>
+      <main className="editor">
+        <textarea
+          aria-label="Código fuente"
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          spellCheck={false}
+        />
+        {error && <p role="alert" className="error">{error}</p>}
       </main>
     </div>
   )
