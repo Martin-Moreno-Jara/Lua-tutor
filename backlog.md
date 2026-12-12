@@ -212,7 +212,7 @@ línea resaltada y la consola, de punta a punta, aunque todavía sin variables.
 - [x] Crear un `TraceRecorder` que, por cada notificación, guarda un paso con
   `line`, `event: "line"` y `stdout` acumulado. Para eso hay que capturar la
   salida de `print` en un buffer por ejecución, no en `System.out`.
-- [ ] Crear `POST /api/trace`, que recibe `{code}`, ejecuta con un recorder
+- [x] Crear `POST /api/trace`, que recibe `{code}`, ejecuta con un recorder
   nuevo (cada petición está aislada) y devuelve `{status: "ok", steps}`.
 - [ ] Escribir el **DSL de aserciones de traza** para las pruebas, por ejemplo
   `trace("…").step(2).hasLine(2).stdoutIs("a\n")`.

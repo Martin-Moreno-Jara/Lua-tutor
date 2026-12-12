@@ -80,4 +80,15 @@ class TraceRecorderTest {
     void sinSentenciasNoHayPasos() {
         assertEquals(0, run("").steps().size());
     }
+
+    @Test
+    void finishAnadeElPasoFinalEndSinLineaConLaSalidaCompleta() {
+        TraceRecorder r = run("print(\"a\")\nprint(\"b\")");
+        r.finish();
+        assertEquals(3, r.steps().size());
+        Step end = r.steps().get(2);
+        assertEquals("end", end.event());
+        assertEquals(null, end.line());
+        assertEquals("a\nb\n", end.stdout());
+    }
 }

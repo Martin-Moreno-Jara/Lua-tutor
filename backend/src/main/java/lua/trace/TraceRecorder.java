@@ -34,6 +34,11 @@ public final class TraceRecorder implements ExecutionObserver {
         return Collections.unmodifiableList(steps);
     }
 
+    /** Cierra la traza con el paso final "end" (sin línea), que muestra la salida completa. */
+    public void finish() {
+        steps.add(new Step(null, "end", buffer.toString(StandardCharsets.ISO_8859_1)));
+    }
+
     @Override
     public void beforeStatement(int line) {
         steps.add(new Step(line, "line", buffer.toString(StandardCharsets.ISO_8859_1)));
