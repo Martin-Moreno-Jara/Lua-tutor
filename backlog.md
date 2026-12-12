@@ -66,8 +66,9 @@ PR. Una vez fijadas, todas las tareas las asumen.
 4. **La granularidad del paso es como en Python Tutor.** Hay un paso antes de
    ejecutar cada sentencia (incluidas la condición de un `while`/`repeat` y la
    cabecera de cada iteración de un `for`), uno al entrar a una función y otro
-   al retornar de ella, con los valores de retorno. Las funciones nativas
-   (`print`, `table.insert`…) no abren frame.
+   al retornar de ella, con los valores de retorno. Un paso final `end`
+   muestra el estado final. Las funciones nativas (`print`, `table.insert`…)
+   no abren frame.
 5. **Las tablas tienen un id estable y secuencial** (1, 2, 3…), asignado la
    primera vez que la traza las ve. Las variables que contienen una tabla
    muestran una referencia a ese id.
@@ -90,8 +91,8 @@ Lo fija la tarea 0.1. Esta es su forma para que todos puedan arrancar.
   "error": null | { "line": 5, "message": "intento de sumar un nil (variable 'x')" },
   "steps": [
     {
-      "line": 3,
-      "event": "line" | "call" | "return" | "error",
+      "line": 3,                                   // null solo en "end"
+      "event": "line" | "call" | "return" | "error" | "end",
       "stack": [                                   // de abajo (main) hacia arriba
         { "name": "main", "line": 7, "locals": [ { "name": "t", "value": V } ] },
         { "name": "fact", "line": 3, "locals": [ { "name": "n", "value": V } ],
@@ -216,8 +217,8 @@ línea resaltada y la consola, de punta a punta, aunque todavía sin variables.
 - [ ] Escribir el **DSL de aserciones de traza** para las pruebas, por ejemplo
   `trace("…").step(2).hasLine(2).stdoutIs("a\n")`.
 - **Pruebas:**
-  - `print("a")` seguido de `print("b")` da 2 pasos, con líneas 1 y 2, y el
-    stdout del paso 2 es `"a\n"`.
+  - `print("a")` seguido de `print("b")` da 3 pasos: líneas 1 y 2, y un paso
+    `end`. El stdout del paso 2 es `"a\n"` y el del `end` es `"a\nb\n"`.
   - Un `while` que itera 3 veces genera un paso para la condición en cada
     iteración.
   - Dos peticiones seguidas no mezclan su salida.
