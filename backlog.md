@@ -224,14 +224,14 @@ línea resaltada y la consola, de punta a punta, aunque todavía sin variables.
   - Dos peticiones seguidas no mezclan su salida.
   - Las 45 pruebas de regresión siguen pasando.
 
-### Tarea 1.2: Vista de código y navegación
+### Tarea 1.2 ✅: Vista de código y navegación
 
-- [ ] Mostrar el código con números de línea, resaltando la línea del paso
+- [x] Mostrar el código con números de línea, resaltando la línea del paso
   actual.
-- [ ] Añadir los botones Primero, Anterior, Siguiente y Último, y el indicador
+- [x] Añadir los botones Primero, Anterior, Siguiente y Último, y el indicador
   "Paso k de N". Los botones se deshabilitan en los extremos.
-- [ ] Añadir un panel de consola que muestra `stdout` del paso actual.
-- [ ] Separar la navegación como lógica pura, en un hook o reducer sin UI.
+- [x] Añadir un panel de consola que muestra `stdout` del paso actual.
+- [x] Separar la navegación como lógica pura, en un hook o reducer sin UI.
 - **Pruebas:**
   - En Vitest, el reducer no pasa de 0 ni de N-1, y Último lleva a N-1.
   - En Testing Library, con la fixture `hello`, al dar Siguiente cambia la línea
