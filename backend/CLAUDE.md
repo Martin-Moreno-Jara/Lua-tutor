@@ -8,6 +8,14 @@ uno de los dos en el mismo PR. Ninguno de los dos se ignora.
 `scope.md` tiene el análisis detallado de funcionalidades y `guide.md` la puesta
 en marcha de ANTLR. Si hay conflicto, manda este archivo.
 
+> **Rama del visualizador (Maven + Spring Boot).** Esta rama ya no es el proyecto de
+> entrega de la materia. El backend es ahora un proyecto **Maven** con **Spring Boot 3
+> y Java 17**; el intérprete vive en el paquete **`lua.interp`** y los endpoints HTTP en
+> **`lua.web`**. La versión original (Java 8, `src/` plano, `build.sh`, `package.sh`) se
+> conserva en la rama `submission`. Donde el resto de este archivo hable de Java 8,
+> `src/` sin paquetes, `build.sh`, `run_tests.sh` o `package.sh`, es historia de esa
+> entrega: mandan §2 y §3 tal como están aquí abajo.
+
 ---
 
 ## 1. Qué es el proyecto
@@ -47,17 +55,17 @@ idéntica byte a byte a su `.expected`, que se generó con `lua5.4` real.
 
 ## 2. Restricciones duras
 
-1. **Java 8.** El juez compila con JDK 1.8, así que no se usa `var`, ni `switch`
-   con flechas, ni records, ni `List.of`, ni hilos virtuales. `package.sh` lo
-   verifica con `javac --release 8`.
-2. **Paquete por defecto y `src/` plano.** `package.sh` compila `src/*.java` sin
-   subcarpetas, así que no se crean paquetes ni subdirectorios en `src/`.
-3. **Sin dependencias** además del runtime de ANTLR.
+1. **Java 17** (Spring Boot 3). Ya no aplica la restricción de Java 8 del juez de UNCode.
+2. **Estructura Maven.** Fuentes en `src/main/java/lua/interp/` (intérprete) y
+   `src/main/java/lua/web/` (API); gramática en `src/main/antlr4/lua/interp/*.g4`; pruebas
+   en `src/test/java/`. El parser se genera en `target/generated-sources/` al compilar. No
+   se editan ni se commitean las clases generadas.
+3. **Dependencias:** Spring Boot y el runtime de ANTLR. Nada más sin avisar al equipo.
 4. **Bytes, no caracteres.** Toda la E/S va en **ISO-8859-1**: un `char` de Java
    equivale a un byte de Lua. Esto aplica a la lectura del fuente y a
    `System.out`. Para eso, `Main` envuelve stdout en
    `PrintStream(..., "ISO-8859-1")`.
-5. **Toda la salida va a stdout.** `run_tests.sh` compara stdout y stderr
+5. **Toda la salida va a stdout.** Las pruebas comparan stdout y stderr
    combinados.
 6. **Nunca escribir barra invertida seguida de `u` en el código Java**, ni
    siquiera en comentarios. Java lo procesa como escape Unicode antes de
@@ -67,28 +75,28 @@ idéntica byte a byte a su `.expected`, que se generó con `lua5.4` real.
 ## 3. Comandos
 
 ```bash
-./build.sh            # genera gen/ desde la gramática y compila a out/
-./run_tests.sh        # ejecuta los 6 casos y hace diff contra .expected
-./run_tests.sh -b     # recompila y luego ejecuta los casos
-./package.sh          # zip de entrega y verificación con Java 8
-java -cp "out:lib/antlr-4.13.2-complete.jar" Main test_cases/03.in
+mvn test                  # genera el parser, compila y corre TODAS las pruebas
+mvn spring-boot:run       # levanta el servidor en http://localhost:8080 (GET /api/health)
+mvn package               # target/lua-visualizer-backend-0.1.0-SNAPSHOT.jar (ejecutable)
+java -cp "target/classes:<antlr4-runtime-4.13.2.jar>" lua.interp.Main test_cases/03.in   # CLI
 ```
 
 ### Pruebas por sección (JUnit 5): la verificación central del avance
 
 ```bash
-./run_unit_tests.sh           # 6 casos completos + 39 secciones (45 pruebas)
-./run_unit_tests.sh -b        # recompila el intérprete antes
+./run_unit_tests.sh           # todo: unitarias, API, 6 casos completos y 39 secciones
 ./run_unit_tests.sh -c 03     # solo el caso 03 y sus secciones
 ./run_unit_tests.sh -o B      # solo las secciones donde B es dueño
+# (envoltorio de: mvn test -Dtest=LuaTestCasesTest -Dlua.case=03)
 ```
 
-- **Requisito:** `lib/junit-platform-console-standalone-1.11.4.jar`. Si falta,
-  el script muestra el comando `curl` para descargarlo, porque `.gitignore`
-  excluye los `*.jar`.
-- **Cómo funciona:** `tests/LuaTestCasesTest.java` ejecuta `java Main <archivo>`
-  como **subproceso**, con un timeout de 10 s, y compara stdout y stderr byte a
-  byte con la salida de `lua5.4`. Si falla, muestra las líneas que difieren.
+- **Requisito:** `lua5.4` solo para regenerar secciones; para correr las pruebas basta Maven y JDK 17+.
+- **Cómo funciona:** `src/test/java/lua/interp/LuaTestCasesTest.java` ejecuta
+  `java lua.interp.Main <archivo>` como **subproceso**, con un timeout de 10 s, y compara
+  stdout y stderr byte a byte con la salida de `lua5.4`. Si falla, muestra las líneas que
+  difieren. Los casos y secciones son pruebas dinámicas: **no** se les pasa `URI` de origen
+  a `DynamicTest.dynamicTest`, porque con ella Surefire no los cuenta y los fallos no tumban
+  la build.
 - **Secciones:** `tests/sections.txt` define las secciones, con caso, dueños y
   líneas. Cada una es un fragmento **independiente** (`tests/sections/<id>.lua`)
   que incluye el código inicial del que depende y conserva los números de línea
@@ -98,7 +106,6 @@ java -cp "out:lib/antlr-4.13.2-complete.jar" Main test_cases/03.in
   verifica que las secciones de cada caso, concatenadas, reproducen el
   `.expected` completo.
 - **Nunca se editan a mano** ni `tests/sections/*` ni los `.expected`.
-- `run_tests.sh` se mantiene como verificación rápida de los 6 casos completos.
 
 ### Notas
 
