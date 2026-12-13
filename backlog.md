@@ -442,11 +442,11 @@ lo que está dentro funciona, incluida la librería prometida.
 
 ## Slice 7: Reproducción y demo (dom tarde)
 
-### Tarea 7.1: Docker y arranque en un comando
+### Tarea 7.1 ✅: Docker y arranque en un comando
 
-- [ ] Crear Dockerfiles de backend y frontend y un `docker-compose.yaml` que
+- [x] Crear Dockerfiles de backend y frontend y un `docker-compose.yaml` que
   levante todo con `docker compose up`.
-- [ ] Documentar en el `README.md` raíz cómo correrlo en local, con Docker o
+- [x] Documentar en el `README.md` raíz cómo correrlo en local, con Docker o
   sin él.
 - **Pruebas:** en una máquina limpia, `docker compose up` deja la app
   funcionando en `localhost`, verificado a mano por otra persona del equipo.

@@ -1,0 +1,17 @@
+# Levanta todo con: docker compose up --build
+# La app queda en http://localhost:3000 (cambia el puerto con WEB_PORT, p. ej. WEB_PORT=4000).
+# El backend no se publica: solo el frontend lo alcanza, por /api, dentro de la red de compose.
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "${WEB_PORT:-3000}:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
