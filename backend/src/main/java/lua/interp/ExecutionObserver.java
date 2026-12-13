@@ -22,4 +22,23 @@ public interface ExecutionObserver {
      * ejecución del programa.
      */
     void beforeStatement(int line, Scope scope);
+
+    /**
+     * Pista que da el evaluador justo antes de llamar a una función del usuario: el texto de
+     * la expresión llamada ("fact", "t.f", "obj:m"), o null si no es un nombre (por ejemplo
+     * {@code fs[1]()}). La usa el siguiente {@link #enterFunction}.
+     */
+    default void callingAs(String calleeName) { }
+
+    /**
+     * Se llama al entrar a una función del usuario, con el scope nuevo de la llamada (ya con
+     * los parámetros declarados) y antes de ejecutar su cuerpo. No se llama para las nativas.
+     */
+    default void enterFunction(LuaClosure function, Scope scope) { }
+
+    /**
+     * Se llama al salir normalmente de una función del usuario (con {@code return} o al
+     * terminar su cuerpo), con los valores que retorna. Si sale por un error no se llama.
+     */
+    default void exitFunction(LuaValue[] returnValues) { }
 }

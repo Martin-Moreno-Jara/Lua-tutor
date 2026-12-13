@@ -60,11 +60,15 @@ public class LuaClosure extends LuaFunction {
         }
 
         Evaluator ev = new Evaluator(env, chunkName, scope, varargs, observer);
+        observer.enterFunction(this, scope);
+        LuaValue[] result;
         try {
             ev.visit(body.block());
-            return LuaValue.NONE;              // terminó sin 'return'
+            result = LuaValue.NONE;            // terminó sin 'return'
         } catch (ControlSignal.Return r) {
-            return r.values;
+            result = r.values;
         }
+        observer.exitFunction(result);
+        return result;
     }
 }

@@ -75,6 +75,39 @@ public final class TraceAssert {
         return this;
     }
 
+    /** La mayor profundidad de pila alcanzada en toda la traza. */
+    public TraceAssert maxStackDepthIs(int expected) {
+        int max = 0;
+        for (Step s : trace.steps()) max = Math.max(max, s.stack().size());
+        if (max != expected) throw fail("profundidad máxima esperada " + expected + ", obtenida " + max);
+        return this;
+    }
+
+    /** Los valores retornados en cada paso "return", en orden; los de un mismo return van separados por ", ". */
+    public TraceAssert returnsInOrder(String... expected) {
+        List<String> actual = new java.util.ArrayList<String>();
+        for (Step s : trace.steps()) {
+            if (!"return".equals(s.event())) continue;
+            List<String> vs = new java.util.ArrayList<String>();
+            for (Value v : s.stack().get(s.stack().size() - 1).returnValues()) vs.add(ValueText.of(v));
+            actual.add(String.join(", ", vs));
+        }
+        if (!actual.equals(Arrays.asList(expected))) {
+            throw fail("retornos esperados " + Arrays.asList(expected) + ", obtenidos " + actual);
+        }
+        return this;
+    }
+
+    /** Los eventos de todos los pasos, en orden. */
+    public TraceAssert eventsAre(String... expected) {
+        List<String> actual = new java.util.ArrayList<String>();
+        for (Step s : trace.steps()) actual.add(s.event());
+        if (!actual.equals(Arrays.asList(expected))) {
+            throw fail("eventos esperados " + Arrays.asList(expected) + ", obtenidos " + actual);
+        }
+        return this;
+    }
+
     /** Aserciones sobre el paso n (desde 1). */
     public StepAssert step(int n) {
         if (n < 1 || n > trace.steps().size()) {
