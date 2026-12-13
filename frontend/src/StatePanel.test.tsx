@@ -1,5 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import fact from '@fixtures/fact.json'
+import factCode from '@fixtures/fact.lua?raw'
 import vars from '@fixtures/vars.json'
 import varsCode from '@fixtures/vars.lua?raw'
 import Visualizer from './Visualizer'
@@ -70,5 +72,34 @@ describe('Panel de estado', () => {
     expect(valueOf('main', 'nada').querySelector('.value')).toHaveClass('value-nil')
     expect(valueOf('main', 'activo')).toHaveTextContent('true')
     expect(valueOf('main', 'activo').querySelector('.value')).toHaveClass('value-boolean')
+  })
+})
+
+describe('Pila de llamadas', () => {
+  const frames = () => within(state()).getAllByRole('group', { name: /^Frame / })
+
+  it('con la fixture fact en la máxima profundidad se ven 4 frames y el de arriba tiene n = 1', async () => {
+    render(<Visualizer code={factCode} trace={fact as unknown as Trace} />)
+    await goToStep(11)           // línea 3 dentro de fact(1): main + fact(3), fact(2), fact(1)
+    expect(frames()).toHaveLength(4)
+    expect(within(frames()[0]).getByRole('rowheader', { name: 'n' }).closest('tr')).toHaveTextContent('1')
+  })
+
+  it('muestra el frame actual arriba y destacado, y main al final', async () => {
+    render(<Visualizer code={factCode} trace={fact as unknown as Trace} />)
+    await goToStep(11)
+    const names = frames().map((f) => f.getAttribute('aria-label'))
+    expect(names).toEqual(['Frame fact', 'Frame fact', 'Frame fact', 'Frame main'])
+    expect(frames()[0]).toHaveAttribute('data-current', 'true')
+    expect(frames()[1]).toHaveAttribute('data-current', 'false')
+  })
+
+  it('en un paso return muestra "retorna: …" solo en el frame que sale', async () => {
+    render(<Visualizer code={factCode} trace={fact as unknown as Trace} />)
+    await goToStep(12)           // return de fact(1) con 1
+    expect(frames()[0]).toHaveTextContent('retorna: 1')
+    expect(frames()[1]).not.toHaveTextContent('retorna')
+    await userEvent.click(screen.getByRole('button', { name: 'Último' }))
+    expect(state()).not.toHaveTextContent('retorna')
   })
 })

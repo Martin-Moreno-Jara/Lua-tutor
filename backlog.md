@@ -322,11 +322,11 @@ valores que retorna cada llamada.
   - Una función que retorna `a, b` produce un paso `return` con 2 valores.
   - Llamar a `print` no abre frame.
 
-### Tarea 3.2: Pila de llamadas en el frontend
+### Tarea 3.2 ✅: Pila de llamadas en el frontend
 
-- [ ] Mostrar los frames apilados, con el actual arriba y destacado. En un
+- [x] Mostrar los frames apilados, con el actual arriba y destacado. En un
   paso `return`, se muestra "retorna: …" en el frame que sale.
-- [ ] Usar la fixture `fact` para el caso visual de la recursión.
+- [x] Usar la fixture `fact` para el caso visual de la recursión.
 - **Pruebas:** en Testing Library, con la fixture `fact` en el paso de máxima
   profundidad, se ven 4 frames y el de arriba tiene `n = 1`.
 

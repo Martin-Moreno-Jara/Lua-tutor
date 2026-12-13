@@ -33,3 +33,7 @@ body { margin: 0; font-family: system-ui, sans-serif; }
 .value-integer, .value-float { color: #0b6bcb; }
 .value-string { color: #1a7f37; }
 .value-function, .value-table { color: #8a5a00; }
+
+.frame { border: 1px solid #ddd; border-radius: 4px; padding: 0.4rem 0.6rem; }
+.frame.current { border-color: #2f6fdb; background: #f1f6ff; }
+.frame .returns { margin: 0.3rem 0 0; font-family: ui-monospace, monospace; font-weight: 600; color: #1a7f37; }
