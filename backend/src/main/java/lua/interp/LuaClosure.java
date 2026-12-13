@@ -14,15 +14,17 @@ public class LuaClosure extends LuaFunction {
     private final String[] params;
     private final boolean isVararg;
     private final ExecutionObserver observer;
+    private final String name;          // null si es anónima
 
     // isMethod: definida con 'function a.b:m()', que agrega 'self' como primer parámetro.
     public LuaClosure(LuaParser.FuncbodyContext body, Scope captured, LuaTable env,
-                      String chunkName, boolean isMethod, ExecutionObserver observer) {
+                      String chunkName, boolean isMethod, String name, ExecutionObserver observer) {
         this.body = body;
         this.captured = captured;
         this.env = env;
         this.chunkName = chunkName;
         this.observer = observer;
+        this.name = name;
 
         // parlist: namelist (',' '...')? | '...' | (vacío)
         List<String> names = new ArrayList<String>();
@@ -34,6 +36,12 @@ public class LuaClosure extends LuaFunction {
         this.params = names.toArray(new String[0]);
         this.isVararg = pl.DDD() != null;
     }
+
+    // Nombre con el que se definió ('fact', 't.f', 'obj:m'); null si es una función anónima.
+    public String name() { return name; }
+
+    // Línea donde empieza la definición.
+    public int line() { return body.getStart().getLine(); }
 
     @Override
     public LuaValue[] call(LuaValue[] args) {

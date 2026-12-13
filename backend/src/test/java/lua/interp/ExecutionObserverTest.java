@@ -15,7 +15,7 @@ class ExecutionObserverTest {
     /** Ejecuta code anotando en seen la línea de cada sentencia notificada. */
     private static void run(String code, final List<Integer> seen) {
         ExecutionObserver observer = new ExecutionObserver() {
-            @Override public void beforeStatement(int line) { seen.add(line); }
+            @Override public void beforeStatement(int line, Scope scope) { seen.add(line); }
         };
         Interpreter.load(code, "test", Stdlib.createGlobals(), observer).call(LuaValue.NONE);
     }
@@ -40,9 +40,9 @@ class ExecutionObserverTest {
 
     @Test
     void notificaLasSentenciasDeBloquesAnidados() {
-        // el for se notifica una vez (4); su cuerpo, una por iteración (5, 5)
+        // la cabecera del for se notifica en cada vuelta y una vez más al salir (4, 5, 4, 5, 4)
         String code = "if true then\n  local x = 1\nend\nfor i = 1, 2 do\n  local y = i\nend";
-        assertEquals(Arrays.asList(1, 2, 4, 5, 5), lines(code));
+        assertEquals(Arrays.asList(1, 2, 4, 5, 4, 5, 4), lines(code));
     }
 
     @Test
@@ -61,5 +61,18 @@ class ExecutionObserverTest {
     void sinObservadorElInterpreteSigueFuncionando() {
         LuaValue[] r = Interpreter.load("return 1 + 1", "test", Stdlib.createGlobals()).call(LuaValue.NONE);
         assertEquals("2", Ops.tostring(r[0]));
+    }
+
+    @Test
+    void elObservadorRecibeElScopeConLasLocalesVisibles() {
+        final List<String> names = new ArrayList<String>();
+        ExecutionObserver observer = new ExecutionObserver() {
+            @Override public void beforeStatement(int line, Scope scope) {
+                if (line == 3) names.addAll(scope.visible().keySet());
+            }
+        };
+        Interpreter.load("local a = 1\nlocal b = 2\nlocal c = 3", "test", Stdlib.createGlobals(), observer)
+                .call(LuaValue.NONE);
+        assertEquals(Arrays.asList("a", "b"), names);
     }
 }

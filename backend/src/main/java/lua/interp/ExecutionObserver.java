@@ -9,13 +9,17 @@ public interface ExecutionObserver {
 
     /** Observador que no hace nada. */
     ExecutionObserver NONE = new ExecutionObserver() {
-        @Override public void beforeStatement(int line) { }
+        @Override public void beforeStatement(int line, Scope scope) { }
     };
 
     /**
      * Se llama justo antes de ejecutar cada sentencia, con la línea (desde 1) donde
-     * empieza. No se llama para las sentencias vacías (';'). Si lanza una excepción,
-     * esta aborta la ejecución del programa.
+     * empieza y el scope en el que se ejecuta ({@link Scope#visible()} da sus locales).
+     * No se llama para las sentencias vacías (';'). Los bucles avisan además antes de
+     * volver a su condición o cabecera: el while antes de cada evaluación de la
+     * condición, el repeat antes del until y el for en cada vuelta (con la variable ya
+     * declarada) y una vez más al terminar. Si lanza una excepción, esta aborta la
+     * ejecución del programa.
      */
-    void beforeStatement(int line);
+    void beforeStatement(int line, Scope scope);
 }

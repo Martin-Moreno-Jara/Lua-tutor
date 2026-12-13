@@ -255,17 +255,17 @@ línea resaltada y la consola, de punta a punta, aunque todavía sin variables.
 Objetivo: en cada paso se ven las globales y los locales con sus valores, y se
 distingue cada tipo.
 
-### Tarea 2.1: Snapshot de variables en el backend
+### Tarea 2.1 ✅: Snapshot de variables en el backend
 
-- [ ] El paso incluye `globals`, que son las claves de la tabla de globales que
+- [x] El paso incluye `globals`, que son las claves de la tabla de globales que
   no existían al empezar, en orden de creación.
-- [ ] El paso incluye un único frame `main` con sus locales visibles, en orden
+- [x] El paso incluye un único frame `main` con sus locales visibles, en orden
   de declaración. Si hay *shadowing*, se muestra la variable más interna. Para
   respetar el orden, `Scope` debe usar `LinkedHashMap`.
-- [ ] Serializar los valores según el contrato. Un `10` y un `10.0` se
+- [x] Serializar los valores según el contrato. Un `10` y un `10.0` se
   distinguen (`integer` frente a `float` con `repr: "10.0"`). Los strings van
   sin comillas en el JSON.
-- [ ] Las variables locales de un `for` (el índice, `k` y `v`) aparecen mientras
+- [x] Las variables locales de un `for` (el índice, `k` y `v`) aparecen mientras
   dura el bucle y desaparecen al salir.
 - **Pruebas:**
   - `local x = 1; x = x + 0.5` da `x: integer 1` y luego `x: float "1.5"`.

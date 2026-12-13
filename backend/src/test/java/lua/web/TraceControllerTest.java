@@ -71,4 +71,30 @@ class TraceControllerTest {
         mvc.perform(post("/api/trace").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void losPasosLlevanPilaGlobalesHeapYValoresConElFormatoDelContrato() throws Exception {
+        trace("local i = 1\nlocal f = 1.5\nlocal s = \"caf\u00e9\"\nlocal b = true\nlocal n = nil\ng = 2\nprint()")
+                .andExpect(jsonPath("$.steps[6].line").value(7))
+                .andExpect(jsonPath("$.steps[6].stack.length()").value(1))
+                .andExpect(jsonPath("$.steps[6].stack[0].name").value("main"))
+                .andExpect(jsonPath("$.steps[6].stack[0].line").value(7))
+                .andExpect(jsonPath("$.steps[6].stack[0].returnValues").doesNotExist())
+                .andExpect(jsonPath("$.steps[6].stack[0].locals[0].name").value("i"))
+                .andExpect(jsonPath("$.steps[6].stack[0].locals[0].value.type").value("integer"))
+                .andExpect(jsonPath("$.steps[6].stack[0].locals[0].value.value").value(1))
+                .andExpect(jsonPath("$.steps[6].stack[0].locals[1].value.type").value("float"))
+                .andExpect(jsonPath("$.steps[6].stack[0].locals[1].value.repr").value("1.5"))
+                .andExpect(jsonPath("$.steps[6].stack[0].locals[1].value.value").doesNotExist())
+                .andExpect(jsonPath("$.steps[6].stack[0].locals[2].value.type").value("string"))
+                .andExpect(jsonPath("$.steps[6].stack[0].locals[2].value.value").value("caf\u00e9"))
+                .andExpect(jsonPath("$.steps[6].stack[0].locals[3].value.value").value(true))
+                .andExpect(jsonPath("$.steps[6].stack[0].locals[4].value.type").value("nil"))
+                .andExpect(jsonPath("$.steps[6].stack[0].locals[4].value.value").doesNotExist())
+                .andExpect(jsonPath("$.steps[6].globals[0].name").value("g"))
+                .andExpect(jsonPath("$.steps[6].globals[0].value.value").value(2))
+                .andExpect(jsonPath("$.steps[6].heap").isMap())
+                .andExpect(jsonPath("$.steps[0].globals").isArray())
+                .andExpect(jsonPath("$.steps[0].stack[0].locals").isArray());
+    }
 }

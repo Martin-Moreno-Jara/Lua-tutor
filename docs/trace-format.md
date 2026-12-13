@@ -55,7 +55,7 @@ para dibujar el actual.
 
 | `event` | Cuándo se genera | `line` |
 |---|---|---|
-| `line` | Antes de cada sentencia. También antes de evaluar la condición de cada vuelta de `while`/`repeat` y en la cabecera de cada iteración de `for`. | la línea de esa sentencia |
+| `line` | Antes de cada sentencia. También antes de cada evaluación de la condición de un `while` (incluida la última, la falsa), antes de cada `until` de un `repeat` (ve las locales del cuerpo) y en la cabecera de cada vuelta de un `for` (con su variable ya visible), más un paso de cabecera final, ya sin la variable, cuando el `for` termina. Un `break` sale sin ese paso final. | la línea de esa sentencia (la del `until` para el `repeat`) |
 | `call` | Al entrar a una función del usuario. El frame nuevo ya está en la pila, con sus parámetros. | la línea donde se define la función |
 | `return` | Al salir de una función del usuario. El frame que sale sigue en la pila, con `returnValues`; desaparece en el paso siguiente. | la línea del `return` |
 | `error` | Último paso de un `runtime_error` o `step_limit`. | la línea que falló |
@@ -80,8 +80,9 @@ locales a nivel de chunk (`local t = {}` en el programa) son locales de `main`.
 
 ### Variable
 
-`{ "name": "x", "value": V }`. `globals` lista solo las globales creadas por
-el programa, en orden de creación; no incluye `print`, `math`, etc.
+`{ "name": "x", "value": V }`. `globals` lista solo las globales creadas (o
+cambiadas, como `print = 5`) por el programa, en orden de creación; no incluye `print`,
+`math`, etc. mientras el programa no las toque. Una global que vuelve a `nil` desaparece.
 
 ### Valor (V)
 
@@ -93,7 +94,7 @@ el programa, en orden de creación; no incluye `print`, `math`, etc.
 | flotante | `{ "type": "float", "repr": "3.0" }` — `repr` es el texto como lo imprime Lua (`1.5`, `3.0`, `inf`, `nan`) |
 | string | `{ "type": "string", "value": "hola" }` — sin comillas añadidas |
 | tabla | `{ "type": "table", "ref": 1 }` — referencia a `heap["1"]` |
-| función | `{ "type": "function", "name": "fact", "line": 1 }` |
+| función | `{ "type": "function", "name": "fact", "line": 1 }` — `name` es el nombre con que se definió (`fact`, `t.f`, `obj:m`), `"anónima"` para `function() … end`; las funciones de la librería son `{ "type": "function", "name": "nativa" }`, sin `line` |
 
 Los enteros y flotantes se distinguen siempre (`10` frente a `10.0`).
 
