@@ -389,11 +389,11 @@ estado quedó el programa.
   - `function f() return f() end f()` da un error de runtime y el servidor no
     se cae.
 
-### Tarea 5.2: Errores en el frontend
+### Tarea 5.2 ✅: Errores en el frontend
 
-- [ ] Para un error de sintaxis o una construcción no soportada, se muestra un
+- [x] Para un error de sintaxis o una construcción no soportada, se muestra un
   banner con la línea, y esa línea se marca en el editor.
-- [ ] Para un error de runtime o el límite de pasos, se permite navegar
+- [x] Para un error de runtime o el límite de pasos, se permite navegar
   normalmente. El último paso resalta la línea en rojo y muestra el mensaje en
   la consola.
 - **Pruebas:** en Testing Library, una fixture con error de runtime muestra el

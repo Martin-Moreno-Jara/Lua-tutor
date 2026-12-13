@@ -20,6 +20,8 @@ interface VisualizerProps {
 export default function Visualizer({ code, trace, onEdit }: VisualizerProps) {
   const nav = useNavigation(trace.steps.length)
   const step = trace.steps[nav.index]
+  // El paso final de un runtime_error o step_limit es el único donde se muestra el error.
+  const errorHere = step?.event === 'error' ? trace.error : null
   const [hoveredRef, setHoveredRef] = useState<number | null>(null)
 
   return (
@@ -38,7 +40,7 @@ export default function Visualizer({ code, trace, onEdit }: VisualizerProps) {
       <main className="app-main">
         <section className="zone" aria-label="Código">
           <h2>Código</h2>
-          <CodeView code={code} currentLine={step?.line ?? null} />
+          <CodeView code={code} currentLine={step?.line ?? null} isError={errorHere !== null} />
         </section>
         <section className="zone" aria-label="Estado">
           <h2>Estado</h2>
@@ -50,7 +52,7 @@ export default function Visualizer({ code, trace, onEdit }: VisualizerProps) {
         </section>
         <section className="zone zone-console" aria-label="Consola">
           <h2>Consola</h2>
-          <ConsolePanel stdout={step?.stdout ?? ''} />
+          <ConsolePanel stdout={step?.stdout ?? ''} error={errorHere} />
         </section>
       </main>
     </div>

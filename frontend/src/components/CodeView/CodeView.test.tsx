@@ -27,4 +27,16 @@ describe('CodeView', () => {
     render(<CodeView code={'a\nb\n'} currentLine={null} />)
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
   })
+
+  it('con error, la línea actual se marca como error (en rojo)', () => {
+    render(<CodeView code={'a\nb'} currentLine={2} isError />)
+    const li = marked()[0]
+    expect(li).toHaveTextContent('2b')
+    expect(li).toHaveAttribute('data-error', 'true')
+  })
+
+  it('sin error la línea actual no lleva la marca de error', () => {
+    render(<CodeView code={'a\nb'} currentLine={2} />)
+    expect(marked()[0]).toHaveAttribute('data-error', 'false')
+  })
 })

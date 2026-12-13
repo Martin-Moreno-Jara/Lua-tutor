@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import hello from '@fixtures/hello.json'
+import errorTrace from '@fixtures/error.json'
 import App from './App'
 
 // La traza de la fixture hello tiene 4 pasos; la usamos como respuesta del backend simulado.
@@ -120,5 +121,60 @@ describe('App: flujo editor → visualización', () => {
 
     expect(await screen.findByText('Paso 1 de 4')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+})
+
+describe('App: errores sin pasos (sintaxis y no soportado)', () => {
+  const syntaxError = {
+    status: 'syntax_error',
+    error: { line: 2, message: 'entrada inesperada el fin del programa' },
+    steps: [],
+  }
+
+  it('un error de sintaxis se queda en el editor con un banner que dice la línea', async () => {
+    mockFetch(async () => respondWith(syntaxError))
+    render(<App initialCode={'local a = 1\nx = 1 +'} />)
+    await run()
+
+    const banner = await screen.findByRole('alert')
+    expect(banner).toHaveTextContent('Error de sintaxis en la línea 2')
+    expect(banner).toHaveTextContent('entrada inesperada el fin del programa')
+    expect(editor()).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Siguiente' })).not.toBeInTheDocument()
+  })
+
+  it('la línea con el error se marca en el editor', async () => {
+    mockFetch(async () => respondWith(syntaxError))
+    render(<App initialCode={'local a = 1\nx = 1 +'} />)
+    await run()
+    expect(await screen.findByTestId('error-line')).toHaveAttribute('data-line', '2')
+  })
+
+  it('una construcción no soportada se muestra como tal', async () => {
+    mockFetch(async () =>
+      respondWith({ status: 'unsupported', error: { line: 1, message: 'goto no está soportado' }, steps: [] }),
+    )
+    render(<App initialCode="goto fin" />)
+    await run()
+    const banner = await screen.findByRole('alert')
+    expect(banner).toHaveTextContent('Construcción no soportada en la línea 1')
+    expect(banner).toHaveTextContent('goto no está soportado')
+  })
+
+  it('al editar el código se quita la marca de la línea pero se sigue viendo el mensaje', async () => {
+    mockFetch(async () => respondWith(syntaxError))
+    render(<App initialCode={'local a = 1\nx = 1 +'} />)
+    await run()
+    await screen.findByTestId('error-line')
+    fireEvent.change(editor(), { target: { value: 'x = 1 + 2' } })
+    expect(screen.queryByTestId('error-line')).not.toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('Error de sintaxis')
+  })
+
+  it('un error de runtime sí pasa a visualización (tiene pasos)', async () => {
+    mockFetch(async () => respondWith(errorTrace))
+    render(<App initialCode="x" />)
+    await run()
+    expect(await screen.findByText('Paso 1 de 4')).toBeInTheDocument()
   })
 })

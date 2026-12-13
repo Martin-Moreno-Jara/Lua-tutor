@@ -143,4 +143,5 @@ exacta que debe producir. Ambos lados las usan; ver `backlog.md` §4.
 |---|---|
 | `hello` | `print`, globales, evento `end`, `stdout` acumulado. |
 | `fact` | `call`/`return`, pila de 4 frames, valores de retorno, función como valor global. |
+| `error` | `runtime_error`: pasos conservados y último paso `event: "error"` con la línea y el mensaje. |
 | `table` | tabla en el heap, `table.insert`, claves enteras y string, dos variables con la misma `ref`. |
