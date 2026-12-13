@@ -1,5 +1,8 @@
 package lua.trace;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 
 /** Aserciones sobre un paso concreto de la traza. Se obtiene con {@link TraceAssert#step(int)}. */
@@ -37,5 +40,45 @@ public final class StepAssert {
                     + "\", obtenido \"" + step.stdout().replace("\n", "\\n") + "\"");
         }
         return this;
+    }
+
+    /**
+     * Las locales del frame actual (el de arriba de la pila), en orden, como "nombre=valor":
+     * {@code localsAre("x=1", "s=\"hola\"")}. Ver {@link ValueText} para el formato del valor.
+     */
+    public StepAssert localsAre(String... expected) {
+        List<String> actual = texts(currentFrame().locals());
+        if (!actual.equals(Arrays.asList(expected))) {
+            throw owner.fail("paso " + n + ": locales esperadas " + Arrays.asList(expected) + ", obtenidas " + actual);
+        }
+        return this;
+    }
+
+    /** Las globales creadas por el programa, en orden de creación, como "nombre=valor". */
+    public StepAssert globalsAre(String... expected) {
+        List<String> actual = texts(step.globals());
+        if (!actual.equals(Arrays.asList(expected))) {
+            throw owner.fail("paso " + n + ": globales esperadas " + Arrays.asList(expected) + ", obtenidas " + actual);
+        }
+        return this;
+    }
+
+    /** Nombre del frame actual. */
+    public StepAssert inFrame(String expected) {
+        if (!Objects.equals(expected, currentFrame().name())) {
+            throw owner.fail("paso " + n + ": frame esperado " + expected + ", obtenido " + currentFrame().name());
+        }
+        return this;
+    }
+
+    private Frame currentFrame() {
+        if (step.stack().isEmpty()) throw owner.fail("paso " + n + ": la pila está vacía");
+        return step.stack().get(step.stack().size() - 1);
+    }
+
+    static List<String> texts(List<Variable> vars) {
+        List<String> out = new ArrayList<String>();
+        for (Variable v : vars) out.add(ValueText.of(v));
+        return out;
     }
 }

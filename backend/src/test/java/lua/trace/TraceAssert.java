@@ -55,6 +55,26 @@ public final class TraceAssert {
         return this;
     }
 
+    /**
+     * El valor de la local {@code name} en cada paso cuya línea es {@code line}, en orden;
+     * "-" donde no está visible. Ej.: la cabecera de {@code for i = 1, 3} da "1", "2", "3", "-".
+     */
+    public TraceAssert localAtLine(int line, String name, String... expected) {
+        List<String> actual = new java.util.ArrayList<String>();
+        for (Step s : trace.steps()) {
+            if (s.line() == null || s.line() != line) continue;
+            String found = "-";
+            Frame top = s.stack().get(s.stack().size() - 1);
+            for (Variable v : top.locals()) if (v.name().equals(name)) found = ValueText.of(v.value());
+            actual.add(found);
+        }
+        if (!actual.equals(Arrays.asList(expected))) {
+            throw fail("'" + name + "' en la línea " + line + ": esperado " + Arrays.asList(expected)
+                    + ", obtenido " + actual);
+        }
+        return this;
+    }
+
     /** Aserciones sobre el paso n (desde 1). */
     public StepAssert step(int n) {
         if (n < 1 || n > trace.steps().size()) {
@@ -74,7 +94,11 @@ public final class TraceAssert {
         for (Step s : trace.steps()) {
             sb.append("  ").append(i++).append(") line=").append(s.line())
               .append(" event=").append(s.event())
-              .append(" stdout=").append(quote(s.stdout())).append('\n');
+              .append(" stdout=").append(quote(s.stdout()));
+            if (!s.stack().isEmpty()) {
+                sb.append(" locales=").append(StepAssert.texts(s.stack().get(s.stack().size() - 1).locals()));
+            }
+            sb.append(" globales=").append(StepAssert.texts(s.globals())).append('\n');
         }
         return sb.toString();
     }

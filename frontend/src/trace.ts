@@ -7,7 +7,7 @@ export type Value =
   | { type: 'float'; repr: string }
   | { type: 'string'; value: string }
   | { type: 'table'; ref: number }
-  | { type: 'function'; name: string; line: number }
+  | { type: 'function'; name: string; line?: number }   // sin line: función de la librería ('nativa')
 
 export interface Variable {
   name: string

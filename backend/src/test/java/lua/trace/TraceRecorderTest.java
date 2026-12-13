@@ -19,8 +19,9 @@ class TraceRecorderTest {
 
     private static TraceRecorder run(String code) {
         TraceRecorder recorder = new TraceRecorder();
-        Interpreter.load(code, "test", Stdlib.createGlobals(recorder.out()), recorder)
-                .call(LuaValue.NONE);
+        lua.interp.LuaTable globals = Stdlib.createGlobals(recorder.out());
+        recorder.watchGlobals(globals);
+        Interpreter.load(code, "test", globals, recorder).call(LuaValue.NONE);
         return recorder;
     }
 

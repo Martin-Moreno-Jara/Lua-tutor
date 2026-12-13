@@ -255,17 +255,17 @@ línea resaltada y la consola, de punta a punta, aunque todavía sin variables.
 Objetivo: en cada paso se ven las globales y los locales con sus valores, y se
 distingue cada tipo.
 
-### Tarea 2.1: Snapshot de variables en el backend
+### Tarea 2.1 ✅: Snapshot de variables en el backend
 
-- [ ] El paso incluye `globals`, que son las claves de la tabla de globales que
+- [x] El paso incluye `globals`, que son las claves de la tabla de globales que
   no existían al empezar, en orden de creación.
-- [ ] El paso incluye un único frame `main` con sus locales visibles, en orden
+- [x] El paso incluye un único frame `main` con sus locales visibles, en orden
   de declaración. Si hay *shadowing*, se muestra la variable más interna. Para
   respetar el orden, `Scope` debe usar `LinkedHashMap`.
-- [ ] Serializar los valores según el contrato. Un `10` y un `10.0` se
+- [x] Serializar los valores según el contrato. Un `10` y un `10.0` se
   distinguen (`integer` frente a `float` con `repr: "10.0"`). Los strings van
   sin comillas en el JSON.
-- [ ] Las variables locales de un `for` (el índice, `k` y `v`) aparecen mientras
+- [x] Las variables locales de un `for` (el índice, `k` y `v`) aparecen mientras
   dura el bucle y desaparecen al salir.
 - **Pruebas:**
   - `local x = 1; x = x + 0.5` da `x: integer 1` y luego `x: float "1.5"`.
@@ -280,18 +280,18 @@ distingue cada tipo.
   - `for i, v in ipairs({10, 20})` muestra `i, v` igual a `1, 10` y `2, 20`.
     `pairs` sobre `{a = 1}` muestra `k = "a"`.
 
-### Tarea 2.2: Panel de variables en el frontend
+### Tarea 2.2 ✅: Panel de variables en el frontend
 
-- [ ] Mostrar un panel "Globales" y un frame "main" con una tabla de nombre y
+- [x] Mostrar un panel "Globales" y un frame "main" con una tabla de nombre y
   valor.
-- [ ] Añadir un formateador de valores:
+- [x] Añadir un formateador de valores:
   - `nil` en gris,
   - booleanos,
   - enteros tal cual, flotantes con su `repr`,
   - strings entre comillas,
   - funciones como `función fact`,
   - tablas como una referencia (por ahora el texto `tabla #1`).
-- [ ] Resaltar las variables que cambiaron respecto al paso anterior.
+- [x] Resaltar las variables que cambiaron respecto al paso anterior.
 - **Pruebas:**
   - En Vitest, el formateador cubre cada tipo de valor.
   - En Testing Library, una fixture con un cambio de valor marca esa variable

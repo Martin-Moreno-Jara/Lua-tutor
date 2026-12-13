@@ -86,13 +86,25 @@ public class Evaluator extends LuaParserBaseVisitor<Object> {
     private void exec(ParserRuleContext st) {
         int line = st.getStart().getLine();
         Interpreter.LINE.set(line);
-        // Las sentencias vacías (';') no hacen nada: no son un paso.
-        if (!(st instanceof LuaParser.EmptyStatContext)) observer.beforeStatement(line);
+        // Las sentencias vacías (';') no hacen nada: no son un paso. Los for avisan ellos
+        // mismos, en cada vuelta, cuando su variable ya está declarada.
+        if (!(st instanceof LuaParser.EmptyStatContext
+                || st instanceof LuaParser.NumericForStatContext
+                || st instanceof LuaParser.GenericForStatContext)) {
+            observer.beforeStatement(line, scope);
+        }
         try {
             visit(st);
         } catch (LuaError e) {
             throw positioned(e);
         }
+    }
+
+    // Paso de un bucle que vuelve a su condición o cabecera: fija la línea (un error ahí es
+    // de esa línea) y avisa al observador con el scope actual.
+    private void loopStep(int line) {
+        Interpreter.LINE.set(line);
+        observer.beforeStatement(line, scope);
     }
 
     // Solo los mensajes string llevan posición; error(tabla) no. Si el error
@@ -262,7 +274,7 @@ public class Evaluator extends LuaParserBaseVisitor<Object> {
     // function (...) ... end usada como expresión: local f = function(x) ... end
     @Override
     public Object visitFunctionDefExp(LuaParser.FunctionDefExpContext ctx) {
-        return new LuaClosure(ctx.functiondef().funcbody(), scope, env, chunkName, false, observer);
+        return new LuaClosure(ctx.functiondef().funcbody(), scope, env, chunkName, false, null, observer);
     }
 
     // local function f(...) ... end
@@ -271,7 +283,7 @@ public class Evaluator extends LuaParserBaseVisitor<Object> {
     @Override
     public Object visitLocalFunctionStat(LuaParser.LocalFunctionStatContext ctx) {
         Scope.Cell c = scope.declare(ctx.NAME().getText(), LuaNil.NIL);
-        c.value = new LuaClosure(ctx.funcbody(), scope, env, chunkName, false, observer);
+        c.value = new LuaClosure(ctx.funcbody(), scope, env, chunkName, false, ctx.NAME().getText(), observer);
         return null;
     }
 
@@ -284,7 +296,7 @@ public class Evaluator extends LuaParserBaseVisitor<Object> {
         LuaParser.FuncnameContext fn = ctx.funcname();
         List<TerminalNode> names = fn.NAME();
         boolean isMethod = fn.COL() != null;
-        LuaClosure f = new LuaClosure(ctx.funcbody(), scope, env, chunkName, isMethod, observer);
+        LuaClosure f = new LuaClosure(ctx.funcbody(), scope, env, chunkName, isMethod, ctx.funcname().getText(), observer);
 
         if (names.size() == 1) {
             assign(new Target(names.get(0).getText(), null, null), f);
@@ -391,11 +403,7 @@ public class Evaluator extends LuaParserBaseVisitor<Object> {
         try {
             boolean first = true;     // exec ya avisó la primera evaluación de la condición
             while (true) {
-                if (!first) {
-                    // Cada vuelta vuelve a la condición: es un paso, y un error ahí es de esta línea.
-                    Interpreter.LINE.set(line);
-                    observer.beforeStatement(line);
-                }
+                if (!first) loopStep(line);     // cada vuelta vuelve a la condición: es un paso
                 first = false;
                 if (!evalOne(ctx.exp()).isTruthy()) break;
                 visit(ctx.block());
@@ -413,6 +421,7 @@ public class Evaluator extends LuaParserBaseVisitor<Object> {
         Supplier<Boolean> iteration = new Supplier<Boolean>() {
             @Override public Boolean get() {
                 runStatements(ctx.block());
+                loopStep(ctx.exp().getStart().getLine());   // el until es un paso: ve las locales del cuerpo
                 return evalOne(ctx.exp()).isTruthy();   // mismo scope que el cuerpo
             }
         };
@@ -456,6 +465,14 @@ public class Evaluator extends LuaParserBaseVisitor<Object> {
     // un v distinto en cada iteración.
     @Override
     public Object visitNumericForStat(LuaParser.NumericForStatContext ctx) {
+        int line = ctx.getStart().getLine();
+        if (!numericFor(ctx, line)) return null;    // salió con break: sin paso de salida
+        loopStep(line);                             // la cabecera decide terminar
+        return null;
+    }
+
+    // Recorre el for numérico; false si salió con break.
+    private boolean numericFor(LuaParser.NumericForStatContext ctx, int line) {
         String var = ctx.NAME().getText();
         LuaValue init = forNumber(evalOne(ctx.exp(0)), "initial value");
         LuaValue limit = forNumber(evalOne(ctx.exp(1)), "limit");
@@ -466,12 +483,12 @@ public class Evaluator extends LuaParserBaseVisitor<Object> {
             long st = ((LuaInteger) step).value;
             if (st == 0) throw new LuaError("'for' step is zero");
             Long lim = forLimit(limit, st);
-            if (lim == null || (st > 0 ? i > lim : i < lim)) return null;   // no entra
+            if (lim == null || (st > 0 ? i > lim : i < lim)) return true;   // no entra
             // Número de vueltas restantes, como entero sin signo (igual que lvm.c).
             long count = st > 0 ? Long.divideUnsigned(lim - i, st)
                                 : Long.divideUnsigned(i - lim, -(st + 1) + 1L);
             while (true) {
-                if (!loopBody(var, LuaValue.of(i), ctx.block())) break;
+                if (!loopBody(var, LuaValue.of(i), ctx.block(), line)) return false;
                 if (count-- == 0) break;
                 i += st;
             }
@@ -479,10 +496,10 @@ public class Evaluator extends LuaParserBaseVisitor<Object> {
             double i = toDouble(init), lim = toDouble(limit), st = toDouble(step);
             if (st == 0) throw new LuaError("'for' step is zero");
             for (; st > 0 ? i <= lim : i >= lim; i += st) {
-                if (!loopBody(var, LuaValue.of(i), ctx.block())) break;
+                if (!loopBody(var, LuaValue.of(i), ctx.block(), line)) return false;
             }
         }
-        return null;
+        return true;
     }
 
     // Valor de control del for. Un string se convierte con la coerción de Ops
@@ -516,11 +533,12 @@ public class Evaluator extends LuaParserBaseVisitor<Object> {
 
     // Una vuelta de un for: scope nuevo con la variable del bucle.
     // Devuelve false si el cuerpo hizo break.
-    private boolean loopBody(String var, LuaValue value, LuaParser.BlockContext body) {
+    private boolean loopBody(String var, LuaValue value, LuaParser.BlockContext body, int line) {
         Scope saved = scope;
         scope = new Scope(saved);
         try {
             scope.declare(var, value);
+            loopStep(line);                 // cabecera de la vuelta, con la variable ya visible
             visit(body);
             return true;
         } catch (ControlSignal.Break b) {
@@ -556,13 +574,15 @@ public class Evaluator extends LuaParserBaseVisitor<Object> {
                 for (int i = 0; i < names.size(); i++) {
                     scope.declare(names.get(i).getText(), i < rs.length ? rs[i] : LuaNil.NIL);
                 }
+                loopStep(line);             // cabecera de la vuelta, con las variables ya visibles
                 visit(ctx.block());
             } catch (ControlSignal.Break b) {
-                break;
+                return null;                // salió con break: sin paso de salida
             } finally {
                 scope = saved;
             }
         }
+        loopStep(line);                     // el iterador terminó
         return null;
     }
 
