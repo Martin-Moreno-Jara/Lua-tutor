@@ -147,4 +147,20 @@ class TraceControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("runtime_error"));
     }
+
+    @Test
+    void unaConstruccionNoSoportadaEsHttp200ConTodasLasConstrucciones() throws Exception {
+        trace("goto a\nlocal x <const> = 1\n::a::")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("unsupported"))
+                .andExpect(jsonPath("$.error.line").value(1))
+                .andExpect(jsonPath("$.steps").isEmpty())
+                .andExpect(jsonPath("$.errors.length()").value(3))
+                .andExpect(jsonPath("$.errors[1].line").value(2));
+    }
+
+    @Test
+    void errorsSoloApareceEnUnsupported() throws Exception {
+        trace("print(1)").andExpect(jsonPath("$.errors").doesNotExist());
+    }
 }

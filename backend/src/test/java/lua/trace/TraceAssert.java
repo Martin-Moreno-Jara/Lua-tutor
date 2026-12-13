@@ -54,6 +54,23 @@ public final class TraceAssert {
         return this;
     }
 
+    /** Todas las construcciones reportadas (solo "unsupported"), en orden, como "línea:texto que contiene". */
+    public TraceAssert allErrorsAre(String... expected) {
+        java.util.List<ErrorInfo> all = trace.errors();
+        if (all == null || all.size() != expected.length) {
+            throw fail("se esperaban " + expected.length + " errores, obtenidos " + all);
+        }
+        for (int i = 0; i < expected.length; i++) {
+            int colon = expected[i].indexOf(':');
+            int line = Integer.parseInt(expected[i].substring(0, colon));
+            String text = expected[i].substring(colon + 1);
+            if (all.get(i).line() != line || !all.get(i).message().contains(text)) {
+                throw fail("error #" + (i + 1) + " esperado " + expected[i] + ", obtenido " + all.get(i));
+            }
+        }
+        return this;
+    }
+
     /** El mensaje de error exacto. */
     public TraceAssert errorMessageIs(String expected) {
         if (trace.error() == null || !expected.equals(trace.error().message())) {

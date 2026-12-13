@@ -35,11 +35,18 @@ falló la petición misma (cuerpo inválido, servidor caído).
 `step_limit` y la recursión infinita están en español. Los de `runtime_error`
 vienen tal cual del intérprete (en inglés, como los de Lua) y no llevan el
 prefijo `main:línea:`, porque la línea va aparte en `error.line`. Para
-`unsupported` nombra la construcción (por ejemplo `goto no está soportado`).
+`unsupported` nombra la construcción (por ejemplo `goto no está soportado en el visualizador`).
 
 Una **recursión infinita** es un `runtime_error` con el mensaje `stack overflow`:
 el intérprete corta al pasar de 200 frames apilados (sin contar `main`), antes de
 que el límite de pasos la convierta en un `step_limit`.
+
+En `unsupported` la traza trae además `errors`: la lista de **todas** las
+construcciones fuera del subconjunto, en orden de línea (`error` es la primera).
+Son `goto`, las etiquetas `::x::`, `<const>`, `<close>`, los varargs `...` y la
+definición de métodos con `:` (llamar a un método con `obj:m()` sí está permitido).
+Se rechazan antes de ejecutar nada. En los demás estados `errors` no aparece.
+Un error de sintaxis tiene prioridad sobre `unsupported`.
 
 ## Pasos
 

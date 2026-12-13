@@ -1,17 +1,21 @@
 package lua.trace;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import lua.interp.Interpreter;
 import lua.interp.LuaError;
 import lua.interp.LuaFunction;
+import lua.interp.LuaParser;
 import lua.interp.LuaString;
 import lua.interp.LuaSyntaxError;
 import lua.interp.LuaTable;
 import lua.interp.LuaValue;
 import lua.interp.Stdlib;
+import lua.interp.SubsetValidator;
 
 import org.springframework.stereotype.Service;
 
@@ -59,13 +63,23 @@ public class TraceService {
         LuaTable globals = Stdlib.createGlobals(recorder.out());
         recorder.watchGlobals(globals);
 
-        LuaFunction chunk;
+        LuaParser.Start_Context tree;
         try {
             // El texto llega en UTF-8; el intérprete trabaja con bytes (ver Bytes).
-            chunk = Interpreter.load(Bytes.fromText(code), "main", globals, recorder, true);
+            tree = Interpreter.parse(Bytes.fromText(code), true);
         } catch (LuaSyntaxError e) {
             return failed("syntax_error", e.line, Bytes.toText(e.getMessage()), recorder, false);
         }
+
+        // Fuera del subconjunto: se rechaza antes de ejecutar nada, con todas las construcciones.
+        List<SubsetValidator.Violation> violations = SubsetValidator.validate(tree);
+        if (!violations.isEmpty()) {
+            List<ErrorInfo> all = new ArrayList<ErrorInfo>();
+            for (SubsetValidator.Violation v : violations) all.add(new ErrorInfo(v.line(), v.message()));
+            return new Trace("unsupported", all.get(0), Collections.<Step>emptyList(), all);
+        }
+
+        LuaFunction chunk = Interpreter.load(tree, "main", globals, recorder);
 
         try {
             chunk.call(LuaValue.NONE);

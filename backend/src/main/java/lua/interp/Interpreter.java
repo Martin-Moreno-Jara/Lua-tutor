@@ -35,6 +35,11 @@ public class Interpreter {
     // (línea y mensaje en español) en vez de imprimirse en stderr y seguir con lo recuperado.
     public static LuaFunction load(String code, final String chunkName, final LuaTable env,
                                    final ExecutionObserver observer, boolean strictSyntax) {
+        return load(parse(code, strictSyntax), chunkName, env, observer);
+    }
+
+    // Parsea code. Con strictSyntax el primer error de sintaxis lanza LuaSyntaxError.
+    public static LuaParser.Start_Context parse(String code, boolean strictSyntax) {
         LuaLexer lexer = new LuaLexer(CharStreams.fromString(code));
         LuaParser parser = new LuaParser(new CommonTokenStream(lexer));
         if (strictSyntax) {
@@ -43,8 +48,12 @@ public class Interpreter {
             parser.removeErrorListeners();
             parser.addErrorListener(new SyntaxErrorListener());
         }
-        final LuaParser.Start_Context tree = parser.start_();
+        return parser.start_();
+    }
 
+    // Igual que load, pero sobre un árbol ya parseado (para validarlo antes de ejecutar).
+    public static LuaFunction load(final LuaParser.Start_Context tree, final String chunkName, final LuaTable env,
+                                   final ExecutionObserver observer) {
         return new LuaFunction() {
             @Override public LuaValue[] call(LuaValue[] args) {
                 CHUNK.set(chunkName);

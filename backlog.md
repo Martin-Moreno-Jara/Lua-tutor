@@ -406,15 +406,15 @@ estado quedó el programa.
 Objetivo: lo que está fuera del subconjunto se rechaza con un mensaje claro, y
 lo que está dentro funciona, incluida la librería prometida.
 
-### Tarea 6.1: Validador del subconjunto
+### Tarea 6.1 ✅: Validador del subconjunto
 
-- [ ] Recorrer el árbol antes de ejecutar y rechazar con
+- [x] Recorrer el árbol antes de ejecutar y rechazar con
   `status: "unsupported"`, la línea y el nombre de la construcción:
   - `goto` y `::etiqueta::`,
   - `<const>` y `<close>`,
   - `...` (varargs),
   - definición de métodos con `:` (*decisión: fuera, por simplicidad*).
-- [ ] Reportar todas las construcciones encontradas, no solo la primera.
+- [x] Reportar todas las construcciones encontradas, no solo la primera.
 - **Pruebas:** un caso por cada construcción prohibida, con su línea, y un
   programa válido largo que pasa sin quejas.
 
