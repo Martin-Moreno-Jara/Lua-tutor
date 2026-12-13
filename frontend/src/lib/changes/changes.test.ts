@@ -1,5 +1,5 @@
 import { changedVariables } from './changes'
-import type { Frame, Step, Value, Variable } from './trace'
+import type { Frame, Step, Value, Variable } from '../trace'
 
 const int = (n: number): Value => ({ type: 'integer', value: n })
 const v = (name: string, value: Value): Variable => ({ name, value })

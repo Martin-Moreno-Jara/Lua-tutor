@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { canGoBack, canGoForward, navigate, type NavAction } from './navigation'
+import { canGoBack, canGoForward, navigate, type NavAction } from './navigation/navigation'
 
 /** Paso actual (índice desde 0) de una traza de `count` pasos y cómo moverse por ella. */
 export function useNavigation(count: number) {

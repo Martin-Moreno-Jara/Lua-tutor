@@ -1,6 +1,6 @@
 import type { Step, Variable } from '../../lib/trace'
-import { changedVariables } from '../../lib/changes'
-import { formatValue } from '../../lib/formatValue'
+import { changedVariables } from '../../lib/changes/changes'
+import { formatValue } from '../../lib/formatValue/formatValue'
 import ValueView from '../ValueView/ValueView'
 
 interface StatePanelProps {
