@@ -451,13 +451,12 @@ lo que está dentro funciona, incluida la librería prometida.
 - **Pruebas:** en una máquina limpia, `docker compose up` deja la app
   funcionando en `localhost`, verificado a mano por otra persona del equipo.
 
-### Tarea 7.2: Reproducir
+### Tarea 7.2 ✅: Reproducir
 
-- [ ] Añadir un botón Reproducir/Pausa que avanza un paso cada cierto
+- [x] Añadir un botón Reproducir/Pausa que avanza un paso cada cierto
   intervalo, con un selector de velocidad, y se detiene al llegar al final.
-- [ ] Añadir un slider para saltar a cualquier paso.
-- [ ] *(opcional)* Atajos de teclado: ← y → para moverse, espacio para
-  reproducir.
+- [x] Añadir un slider para saltar a cualquier paso.
+- *(Los atajos de teclado pasaron a "Tareas opcionales".)*
 - **Pruebas:** en Vitest, con timers falsos, la reproducción avanza un paso por
   tick, se detiene en el último y la pausa congela el índice.
 
@@ -501,3 +500,8 @@ Se hacen solo si sobra tiempo; no están en la ruta mínima de la demo.
 - [ ] Dibujar flechas SVG desde cada variable que referencia una tabla hasta su
   tarjeta en el heap, como en Python Tutor. Hoy la relación se ve con el texto
   `tabla #id` y con el resaltado al pasar el mouse.
+
+### Opcional B: Atajos de teclado (de la tarea 7.2)
+
+- [ ] ← y → para moverse entre pasos y la barra espaciadora para reproducir o
+  pausar.

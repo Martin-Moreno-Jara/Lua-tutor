@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import hello from '@fixtures/hello.json'
 import helloCode from '@fixtures/hello.lua?raw'
@@ -139,5 +139,59 @@ describe('Visualizer con un error de runtime', () => {
     render(<Visualizer code={errorCode} trace={limit} />)
     await goLast()
     expect(consoleRegion()).toHaveTextContent('El programa superó 1000 pasos')
+  })
+})
+
+describe('Visualizer: reproducción', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  const tick = (ms: number) => act(() => { vi.advanceTimersByTime(ms) })
+  const click = (name: string) => fireEvent.click(button(name))
+
+  it('Reproducir avanza un paso por intervalo hasta el final y vuelve a mostrar Reproducir', () => {
+    renderHello()                                  // hello tiene 4 pasos
+    click('Reproducir')
+    expect(screen.getByRole('button', { name: 'Pausa' })).toBeInTheDocument()
+    tick(600)
+    expect(screen.getByText('Paso 2 de 4')).toBeInTheDocument()
+    tick(600)
+    tick(600)
+    expect(screen.getByText('Paso 4 de 4')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reproducir' })).toBeInTheDocument()
+  })
+
+  it('Pausa congela el paso', () => {
+    renderHello()
+    click('Reproducir')
+    tick(600)
+    click('Pausa')
+    tick(5000)
+    expect(screen.getByText('Paso 2 de 4')).toBeInTheDocument()
+  })
+
+  it('la velocidad elegida cambia el ritmo', () => {
+    renderHello()
+    fireEvent.change(screen.getByRole('combobox', { name: 'Velocidad' }), { target: { value: '100' } })
+    click('Reproducir')
+    tick(100)
+    expect(screen.getByText('Paso 2 de 4')).toBeInTheDocument()
+  })
+
+  it('el slider salta a otro paso, que se ve en el código y en la consola', () => {
+    renderHello()
+    fireEvent.change(screen.getByRole('slider', { name: 'Ir al paso' }), { target: { value: '3' } })
+    expect(screen.getByText('Paso 3 de 4')).toBeInTheDocument()
+    expect(currentLine()).toBe('3')
+    expect(consoleRegion()).toHaveTextContent('hola')
+  })
+
+  it('al usar los botones a mano se pausa la reproducción', () => {
+    renderHello()
+    click('Reproducir')
+    click('Siguiente')
+    expect(screen.getByRole('button', { name: 'Reproducir' })).toBeInTheDocument()
+    tick(5000)
+    expect(screen.getByText('Paso 2 de 4')).toBeInTheDocument()
   })
 })
