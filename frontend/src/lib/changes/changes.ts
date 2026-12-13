@@ -1,4 +1,4 @@
-import type { Step, Variable } from './trace'
+import type { Step, Variable } from '../trace'
 
 /**
  * Claves de las variables que cambiaron respecto al paso anterior: "global:<nombre>" y

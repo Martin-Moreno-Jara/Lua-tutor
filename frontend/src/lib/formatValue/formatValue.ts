@@ -1,4 +1,4 @@
-import type { Value } from './trace'
+import type { Value } from '../trace'
 
 /** Texto con el que se muestra un valor de Lua en el panel de estado. */
 export function formatValue(v: Value): string {

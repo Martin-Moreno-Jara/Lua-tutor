@@ -337,28 +337,27 @@ valores que retorna cada llamada.
 Objetivo: las tablas se ven como objetos separados, y dos variables que apuntan
 a la misma tabla muestran la misma referencia.
 
-### Tarea 4.1: Heap en el backend
+### Tarea 4.1 ✅: Heap en el backend
 
-- [ ] Asignar a cada tabla alcanzable desde una variable visible un id estable
+- [x] Asignar a cada tabla alcanzable desde una variable visible un id estable
   la primera vez que se ve, en un mapa por identidad.
-- [ ] El paso incluye `heap`, con las tablas alcanzables (también las anidadas)
+- [x] El paso incluye `heap`, con las tablas alcanzables (también las anidadas)
   y sus entradas. La parte array va primero y en orden, y el resto después en
   orden de inserción. Las tablas que ya no son alcanzables no aparecen.
-- [ ] Las referencias circulares no rompen la serialización.
+- [x] Las referencias circulares no rompen la serialización.
 - **Pruebas:**
   - `local a = {}; local b = a` hace que ambas variables tengan el mismo `ref`.
   - Después de `table.insert(a, 5)`, el heap muestra `[1] = 5`.
   - `t.self = t` serializa sin bucle infinito.
   - Una tabla anidada `{ {1}, {2} }` produce 3 objetos en el heap.
 
-### Tarea 4.2: Panel del heap en el frontend
+### Tarea 4.2 ✅: Panel del heap en el frontend
 
-- [ ] Añadir una columna "Heap" con una tarjeta por tabla (`tabla #id`) con sus
+- [x] Añadir una columna "Heap" con una tarjeta por tabla (`tabla #id`) con sus
   pares clave → valor.
-- [ ] Al pasar el mouse sobre una referencia en una variable, se resalta la
+- [x] Al pasar el mouse sobre una referencia en una variable, se resalta la
   tarjeta correspondiente.
-- [ ] *(opcional)* Dibujar flechas SVG desde la variable hasta la tarjeta, como
-  en Python Tutor.
+- *(Las flechas SVG de la variable a la tarjeta pasaron a "Tareas opcionales".)*
 - **Pruebas:** en Testing Library, con la fixture `table`, se renderiza la
   tarjeta `#1` con sus entradas, y la variable que la referencia muestra
   `#1`.
@@ -490,3 +489,15 @@ lo que está dentro funciona, incluida la librería prometida.
 | Trazas enormes (bucles, tablas grandes) | Límite de 1000 pasos. Solo van al heap las tablas alcanzables. |
 | Nombre de la función en el frame | Se toma del texto de la expresión llamada y, si no hay, se usa `función anónima`. Nadie se bloquea por esto. |
 | No llegar a tiempo | Ruta mínima 0 → 1 → 2 → 3 → 5 → 7.3. `main` siempre demostrable. Congelar el domingo a las 21:00. |
+
+---
+
+## Tareas opcionales
+
+Se hacen solo si sobra tiempo; no están en la ruta mínima de la demo.
+
+### Opcional A: Flechas del heap (de la tarea 4.2)
+
+- [ ] Dibujar flechas SVG desde cada variable que referencia una tabla hasta su
+  tarjeta en el heap, como en Python Tutor. Hoy la relación se ve con el texto
+  `tabla #id` y con el resaltado al pasar el mouse.

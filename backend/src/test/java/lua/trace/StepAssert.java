@@ -109,6 +109,34 @@ public final class StepAssert {
         return this;
     }
 
+    /** Los ids de las tablas del heap en este paso, en orden. */
+    public StepAssert heapIdsAre(Integer... expected) {
+        List<Integer> actual = new ArrayList<Integer>();
+        for (String id : step.heap().keySet()) actual.add(Integer.valueOf(id));
+        if (!actual.equals(Arrays.asList(expected))) {
+            throw owner.fail("paso " + n + ": ids del heap esperados " + Arrays.asList(expected) + ", obtenidos " + actual);
+        }
+        return this;
+    }
+
+    /** Las entradas de la tabla #id del heap, en orden, como "clave=valor": {@code heapTable(1, "1=10", "x=\"a\"")}. */
+    public StepAssert heapTableIs(int id, String... expected) {
+        Object t = step.heap().get(String.valueOf(id));
+        if (t == null) throw owner.fail("paso " + n + ": no hay tabla #" + id + " en el heap");
+        List<String> actual = new ArrayList<String>();
+        for (HeapEntry e : ((HeapTable) t).entries()) actual.add(entryText(e));
+        if (!actual.equals(Arrays.asList(expected))) {
+            throw owner.fail("paso " + n + ": entradas de #" + id + " esperadas " + Arrays.asList(expected) + ", obtenidas " + actual);
+        }
+        return this;
+    }
+
+    /** Clave de texto de una entrada: las claves string van sin comillas, como en el código ({@code nombre=...}). */
+    private static String entryText(HeapEntry e) {
+        String key = "string".equals(e.key().type()) ? String.valueOf(e.key().value()) : ValueText.of(e.key());
+        return key + "=" + ValueText.of(e.value());
+    }
+
     private Frame currentFrame() {
         if (step.stack().isEmpty()) throw owner.fail("paso " + n + ": la pila está vacía");
         return step.stack().get(step.stack().size() - 1);

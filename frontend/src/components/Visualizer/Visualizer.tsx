@@ -1,10 +1,12 @@
-import type { Trace } from './trace'
-import { useNavigation } from './useNavigation'
-import CodeView from './CodeView'
-import Controls from './Controls'
-import ConsolePanel from './ConsolePanel'
-import StatePanel from './StatePanel'
-import './App.css'
+import { useState } from 'react'
+import type { Trace } from '../../lib/trace'
+import { useNavigation } from '../../lib/useNavigation'
+import CodeView from '../CodeView/CodeView'
+import Controls from '../Controls/Controls'
+import ConsolePanel from '../ConsolePanel/ConsolePanel'
+import StatePanel from '../StatePanel/StatePanel'
+import HeapPanel from '../HeapPanel/HeapPanel'
+import '../../styles/App.css'
 
 interface VisualizerProps {
   /** Texto del programa que produjo la traza. */
@@ -18,6 +20,7 @@ interface VisualizerProps {
 export default function Visualizer({ code, trace, onEdit }: VisualizerProps) {
   const nav = useNavigation(trace.steps.length)
   const step = trace.steps[nav.index]
+  const [hoveredRef, setHoveredRef] = useState<number | null>(null)
 
   return (
     <div className="app">
@@ -39,7 +42,11 @@ export default function Visualizer({ code, trace, onEdit }: VisualizerProps) {
         </section>
         <section className="zone" aria-label="Estado">
           <h2>Estado</h2>
-          <StatePanel step={step} previous={trace.steps[nav.index - 1]} />
+          <StatePanel step={step} previous={trace.steps[nav.index - 1]} onHoverRef={setHoveredRef} />
+        </section>
+        <section className="zone" aria-label="Heap">
+          <h2>Heap</h2>
+          <HeapPanel step={step} highlighted={hoveredRef} onHoverRef={setHoveredRef} />
         </section>
         <section className="zone zone-console" aria-label="Consola">
           <h2>Consola</h2>
