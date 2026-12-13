@@ -4,8 +4,8 @@ import fact from '@fixtures/fact.json'
 import factCode from '@fixtures/fact.lua?raw'
 import vars from '@fixtures/vars.json'
 import varsCode from '@fixtures/vars.lua?raw'
-import Visualizer from './Visualizer'
-import type { Trace } from './trace'
+import Visualizer from '../Visualizer/Visualizer'
+import type { Trace } from '../../lib/trace'
 
 // Fixture vars (generada por el backend):
 //   1: local x = 1   2: x = x + 0.5   3: nombre = "Ana"   4: local activo = true   5: local nada

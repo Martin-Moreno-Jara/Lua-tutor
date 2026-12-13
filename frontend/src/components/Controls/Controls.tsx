@@ -1,4 +1,4 @@
-import type { NavAction } from './navigation'
+import type { NavAction } from '../../lib/navigation'
 
 interface ControlsProps {
   index: number

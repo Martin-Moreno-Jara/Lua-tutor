@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import hello from '@fixtures/hello.json'
 import helloCode from '@fixtures/hello.lua?raw'
 import Visualizer from './Visualizer'
-import type { Trace } from './trace'
+import type { Trace } from '../../lib/trace'
 
 // Fixture hello: 3 sentencias (líneas 1-3) + paso final "end" = 4 pasos.
 //   1: print("hola")   2: print("mundo")   3: saludo = "listo"

@@ -1,5 +1,5 @@
-import type { Step } from './trace'
-import ValueView from './ValueView'
+import type { Step } from '../../lib/trace'
+import ValueView from '../ValueView/ValueView'
 
 interface HeapPanelProps {
   step: Step | undefined

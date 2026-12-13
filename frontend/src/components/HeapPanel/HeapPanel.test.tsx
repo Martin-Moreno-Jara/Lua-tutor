@@ -4,8 +4,8 @@ import tableFixture from '@fixtures/table.json'
 import tableCode from '@fixtures/table.lua?raw'
 import hello from '@fixtures/hello.json'
 import helloCode from '@fixtures/hello.lua?raw'
-import Visualizer from './Visualizer'
-import type { Trace } from './trace'
+import Visualizer from '../Visualizer/Visualizer'
+import type { Trace } from '../../lib/trace'
 
 // Fixture table (6 pasos):
 //   1: local t = {}   2: table.insert(t, 10)   3: table.insert(t, 20)

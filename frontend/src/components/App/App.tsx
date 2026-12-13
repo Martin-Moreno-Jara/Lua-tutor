@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import type { Trace } from './trace'
-import { BackendError, fetchTrace } from './api'
-import Visualizer from './Visualizer'
-import './App.css'
+import type { Trace } from '../../lib/trace'
+import { BackendError, fetchTrace } from '../../lib/api'
+import Visualizer from '../Visualizer/Visualizer'
+import '../../styles/App.css'
 
 interface AppProps {
   /** Código con el que arranca el editor. */

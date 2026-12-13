@@ -1,7 +1,7 @@
-import type { Step, Variable } from './trace'
-import { changedVariables } from './changes'
-import { formatValue } from './formatValue'
-import ValueView from './ValueView'
+import type { Step, Variable } from '../../lib/trace'
+import { changedVariables } from '../../lib/changes'
+import { formatValue } from '../../lib/formatValue'
+import ValueView from '../ValueView/ValueView'
 
 interface StatePanelProps {
   step: Step | undefined

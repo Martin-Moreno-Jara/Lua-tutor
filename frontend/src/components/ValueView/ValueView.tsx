@@ -1,5 +1,5 @@
-import type { Value } from './trace'
-import { formatValue } from './formatValue'
+import type { Value } from '../../lib/trace'
+import { formatValue } from '../../lib/formatValue'
 
 interface ValueViewProps {
   value: Value

@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import type { Trace } from './trace'
-import { useNavigation } from './useNavigation'
-import CodeView from './CodeView'
-import Controls from './Controls'
-import ConsolePanel from './ConsolePanel'
-import StatePanel from './StatePanel'
-import HeapPanel from './HeapPanel'
-import './App.css'
+import type { Trace } from '../../lib/trace'
+import { useNavigation } from '../../lib/useNavigation'
+import CodeView from '../CodeView/CodeView'
+import Controls from '../Controls/Controls'
+import ConsolePanel from '../ConsolePanel/ConsolePanel'
+import StatePanel from '../StatePanel/StatePanel'
+import HeapPanel from '../HeapPanel/HeapPanel'
+import '../../styles/App.css'
 
 interface VisualizerProps {
   /** Texto del programa que produjo la traza. */
