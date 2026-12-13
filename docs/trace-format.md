@@ -27,12 +27,19 @@ falló la petición misma (cuerpo inválido, servidor caído).
 |---|---|---|---|
 | `ok` | El programa terminó. | `null` | completos; el último es `end`. |
 | `runtime_error` | Falló al ejecutar. | `{line, message}` | hasta el fallo; el último es `error`. |
-| `step_limit` | Superó 1000 pasos (posible bucle infinito). | `{line, message}` | los primeros 1000; el último es `error`. |
+| `step_limit` | Superó 1000 pasos (posible bucle infinito). | `{line, message}` | exactamente 1000: 999 pasos normales y el `error` al final. |
 | `syntax_error` | No se pudo parsear. | `{line, message}` | `[]` |
 | `unsupported` | Usa construcciones fuera del subconjunto. | `{line, message}` (la primera) | `[]` |
 
-`message` es texto listo para mostrar al usuario, en español. Para
+`message` es texto listo para mostrar al usuario. Los de `syntax_error`,
+`step_limit` y la recursión infinita están en español. Los de `runtime_error`
+vienen tal cual del intérprete (en inglés, como los de Lua) y no llevan el
+prefijo `main:línea:`, porque la línea va aparte en `error.line`. Para
 `unsupported` nombra la construcción (por ejemplo `goto no está soportado`).
+
+Una **recursión infinita** es un `runtime_error` con el mensaje `stack overflow`:
+el intérprete corta al pasar de 200 frames apilados (sin contar `main`), antes de
+que el límite de pasos la convierta en un `step_limit`.
 
 ## Pasos
 
@@ -121,7 +128,8 @@ alcanzables desde alguna variable visible:
 
 ## Reglas generales
 
-- `steps` tiene como máximo 1000 elementos.
+- `steps` tiene como máximo 1000 elementos, contando el último (`end` o `error`). Un
+  programa `ok` puede tener hasta 999 pasos de ejecución más el `end`.
 - Todas las líneas son enteros desde 1, relativas al código enviado.
 - Los campos nunca faltan: listas vacías son `[]` y el heap vacío es `{}`.
   La única excepción es `returnValues`, que solo existe en el frame que sale.

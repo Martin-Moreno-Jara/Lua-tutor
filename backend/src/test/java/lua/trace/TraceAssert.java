@@ -38,6 +38,30 @@ public final class TraceAssert {
         return this;
     }
 
+    /** Número de pasos de la traza (para apuntar al último). */
+    public int stepCount() {
+        return trace.steps().size();
+    }
+
+    /** El error de la traza: su línea y que el mensaje contenga el texto dado. */
+    public TraceAssert errorIs(int line, String messageContains) {
+        ErrorInfo e = trace.error();
+        if (e == null) throw fail("se esperaba un error, pero la traza no tiene");
+        if (e.line() != line || !e.message().contains(messageContains)) {
+            throw fail("error esperado en la línea " + line + " con \"" + messageContains + "\", obtenido línea "
+                    + e.line() + ": \"" + e.message() + "\"");
+        }
+        return this;
+    }
+
+    /** El mensaje de error exacto. */
+    public TraceAssert errorMessageIs(String expected) {
+        if (trace.error() == null || !expected.equals(trace.error().message())) {
+            throw fail("mensaje esperado \"" + expected + "\", obtenido " + trace.error());
+        }
+        return this;
+    }
+
     public TraceAssert hasStepCount(int expected) {
         if (trace.steps().size() != expected) {
             throw fail("se esperaban " + expected + " pasos, hay " + trace.steps().size());

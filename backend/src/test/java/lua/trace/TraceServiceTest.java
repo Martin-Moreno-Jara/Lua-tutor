@@ -1,10 +1,6 @@
 package lua.trace;
 
 import static lua.trace.TraceAssert.trace;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import lua.interp.LuaError;
 
 import org.junit.jupiter.api.Test;
 
@@ -46,8 +42,7 @@ class TraceServiceTest {
     void unErrorEnLaCondicionDeUnaVueltaPosteriorSeAtribuyeALaLineaDelWhile() {
         // i pasa a ser nil en la vuelta 1: la comparación nil < 3 falla en la línea 2, no en la 3
         String code = "local i = 0\nwhile i < 3 do\n  i = nil\nend";
-        LuaError e = assertThrows(LuaError.class, () -> new TraceService().run(code));
-        assertTrue(e.value.toString().contains("main:2:"), e.value.toString());
+        trace(code).hasStatus("runtime_error").errorIs(2, "nil");
     }
 
     @Test
