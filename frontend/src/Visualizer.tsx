@@ -3,6 +3,7 @@ import { useNavigation } from './useNavigation'
 import CodeView from './CodeView'
 import Controls from './Controls'
 import ConsolePanel from './ConsolePanel'
+import StatePanel from './StatePanel'
 import './App.css'
 
 interface VisualizerProps {
@@ -38,6 +39,7 @@ export default function Visualizer({ code, trace, onEdit }: VisualizerProps) {
         </section>
         <section className="zone" aria-label="Estado">
           <h2>Estado</h2>
+          <StatePanel step={step} previous={trace.steps[nav.index - 1]} />
         </section>
         <section className="zone zone-console" aria-label="Consola">
           <h2>Consola</h2>

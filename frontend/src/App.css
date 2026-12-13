@@ -21,3 +21,15 @@ body { margin: 0; font-family: system-ui, sans-serif; }
 .error { margin: 0; padding: 0.5rem 0.8rem; background: #fde8e8; border: 1px solid #e0a0a0; border-radius: 4px; color: #8a1c1c; }
 .app-header > button { padding: 0.25rem 0.9rem; cursor: pointer; }
 .app-header > button:disabled { cursor: default; }
+.state { display: flex; flex-direction: column; gap: 0.8rem; }
+.variables { border-collapse: collapse; font-family: ui-monospace, monospace; font-size: 0.95rem; min-width: 14rem; }
+.variables caption { text-align: left; font-family: system-ui, sans-serif; font-weight: 600; font-size: 0.9rem; padding-bottom: 0.2rem; }
+.variables th, .variables td { text-align: left; padding: 0.15rem 0.6rem; border-bottom: 1px solid #eee; }
+.variables th { font-weight: normal; color: #333; }
+.variables tr.changed { background: #fff3b0; }
+.variables .empty { color: #999; font-style: italic; font-family: system-ui, sans-serif; }
+.value-nil { color: #999; }
+.value-boolean { color: #8a3ffc; }
+.value-integer, .value-float { color: #0b6bcb; }
+.value-string { color: #1a7f37; }
+.value-function, .value-table { color: #8a5a00; }

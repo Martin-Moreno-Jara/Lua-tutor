@@ -280,18 +280,18 @@ distingue cada tipo.
   - `for i, v in ipairs({10, 20})` muestra `i, v` igual a `1, 10` y `2, 20`.
     `pairs` sobre `{a = 1}` muestra `k = "a"`.
 
-### Tarea 2.2: Panel de variables en el frontend
+### Tarea 2.2 ✅: Panel de variables en el frontend
 
-- [ ] Mostrar un panel "Globales" y un frame "main" con una tabla de nombre y
+- [x] Mostrar un panel "Globales" y un frame "main" con una tabla de nombre y
   valor.
-- [ ] Añadir un formateador de valores:
+- [x] Añadir un formateador de valores:
   - `nil` en gris,
   - booleanos,
   - enteros tal cual, flotantes con su `repr`,
   - strings entre comillas,
   - funciones como `función fact`,
   - tablas como una referencia (por ahora el texto `tabla #1`).
-- [ ] Resaltar las variables que cambiaron respecto al paso anterior.
+- [x] Resaltar las variables que cambiaron respecto al paso anterior.
 - **Pruebas:**
   - En Vitest, el formateador cubre cada tipo de valor.
   - En Testing Library, una fixture con un cambio de valor marca esa variable
