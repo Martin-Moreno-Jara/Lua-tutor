@@ -418,11 +418,11 @@ lo que está dentro funciona, incluida la librería prometida.
 - **Pruebas:** un caso por cada construcción prohibida, con su línea, y un
   programa válido largo que pasa sin quejas.
 
-### Tarea 6.2: Librería estándar del visualizador
+### Tarea 6.2 ✅: Librería estándar del visualizador
 
-- [ ] Crear una tabla de globales propia del visualizador que **solo** contiene
+- [x] Crear una tabla de globales propia del visualizador que **solo** contiene
   la librería del subconjunto (sección 1). El CLI conserva la completa.
-- [ ] Implementar lo que falta hoy:
+- [x] Implementar lo que falta hoy:
   - `tonumber`,
   - `table.insert` (con y sin posición),
   - `table.remove`,
@@ -430,7 +430,7 @@ lo que está dentro funciona, incluida la librería prometida.
     `%f` y `%.Nf`,
   - `math.floor`, `ceil`, `abs`, `max`, `min`, `sqrt`, `huge` y `random`
     (este último con semilla fija para que la traza sea reproducible).
-- [ ] Llamar a algo fuera de la librería, como `setmetatable(...)` o
+- [x] Llamar a algo fuera de la librería, como `setmetatable(...)` o
   `coroutine.create(...)`, da el error "'setmetatable' no está soportado en el
   visualizador" en la línea de la llamada.
 - **Pruebas:**

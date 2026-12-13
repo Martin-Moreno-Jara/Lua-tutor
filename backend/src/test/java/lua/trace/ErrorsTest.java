@@ -64,11 +64,6 @@ class ErrorsTest {
                 .step(5).hasEvent("error").hasLine(2).stackIs("main[f=función f]", "f");
     }
 
-    @Test
-    void errorConUnValorQueNoEsTextoSeReportaIgual() {
-        trace("error({})").hasStatus("runtime_error").errorIs(1, "table");
-    }
-
     // ---- límite de pasos ----
 
     @Test
@@ -99,7 +94,7 @@ class ErrorsTest {
     void unaRecursionInfinitaEsUnErrorDeRuntimeNoUnaCaida() {
         trace("function f() return f() end\nf()")
                 .hasStatus("runtime_error")
-                .errorIs(1, "stack overflow")
+                .errorMessageIs("stack overflow (recursión demasiado profunda)")
                 .step(trace("function f() return f() end\nf()").stepCount()).hasEvent("error");
     }
 

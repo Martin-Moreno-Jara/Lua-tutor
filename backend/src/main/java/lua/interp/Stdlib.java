@@ -95,6 +95,24 @@ public class Stdlib {
                 return v == LuaNil.NIL ? one(LuaNil.NIL) : new LuaValue[] { LuaValue.of(i), v };
             }
         };
+        // tonumber(v [, base]): el número, o nil si no se puede convertir. Con base (2 a 36) v es un
+        // string de dígitos en esa base.
+        set(g, "tonumber", new LuaFunction() {
+            @Override public LuaValue[] call(LuaValue[] args) {
+                if (LuaFunction.arg(args, 1) == LuaNil.NIL) {
+                    Args.checkAny(args, 0, "tonumber");
+                    LuaValue n = Ops.toNumber(args[0]);
+                    return one(n == null ? LuaNil.NIL : n);
+                }
+                long base = Args.checkInteger(args, 1, "tonumber");
+                if (!(LuaFunction.arg(args, 0) instanceof LuaString)) {
+                    throw Args.bad(0, "tonumber", "string expected, got " + Args.typeAt(args, 0));
+                }
+                if (base < 2 || base > 36) throw Args.bad(1, "tonumber", "base out of range");
+                return one(parseInBase(((LuaString) args[0]).value, (int) base));
+            }
+        });
+
         set(g, "ipairs", new LuaFunction() {
             @Override public LuaValue[] call(LuaValue[] args) {
                 checkAny(args, 0, "ipairs");
@@ -222,6 +240,42 @@ public class Stdlib {
             }
         });
 
+        // table.insert(t, v) agrega al final; table.insert(t, pos, v) desplaza los siguientes.
+        set(table, "insert", new LuaFunction() {
+            @Override public LuaValue[] call(LuaValue[] args) {
+                LuaTable t = Args.checkTable(args, 0, "insert");
+                long e = toInteger(Ops.len(t), 1, "insert") + 1;      // primer lugar libre
+                long pos;
+                switch (args.length) {
+                    case 2: pos = e; break;
+                    case 3:
+                        pos = Args.checkInteger(args, 1, "insert");
+                        if (pos < 1 || pos > e) throw Args.bad(1, "insert", "position out of bounds");
+                        for (long i = e; i > pos; i--) Ops.setIndex(t, LuaValue.of(i), Ops.index(t, LuaValue.of(i - 1)));
+                        break;
+                    default: throw new LuaError("wrong number of arguments to 'insert'");
+                }
+                Ops.setIndex(t, LuaValue.of(pos), args[args.length - 1]);
+                return LuaValue.NONE;
+            }
+        });
+
+        // table.remove(t [, pos]): quita t[pos] (por defecto el último), cierra el hueco y lo devuelve.
+        set(table, "remove", new LuaFunction() {
+            @Override public LuaValue[] call(LuaValue[] args) {
+                LuaTable t = Args.checkTable(args, 0, "remove");
+                long size = toInteger(Ops.len(t), 1, "remove");
+                long pos = Args.optInteger(args, 1, "remove", size);
+                if (pos != size && (pos < 1 || pos > size + 1)) throw Args.bad(1, "remove", "position out of bounds");
+                LuaValue removed = Ops.index(t, LuaValue.of(pos));
+                for (; pos < size; pos++) Ops.setIndex(t, LuaValue.of(pos), Ops.index(t, LuaValue.of(pos + 1)));
+                Ops.setIndex(t, LuaValue.of(pos), LuaNil.NIL);
+                return one(removed);
+            }
+        });
+
+        set(g, "string", StringLib.TABLE);
+
         LuaTable io = new LuaTable();
         set(g, "io", io);
         set(io, "stdin", new LuaUserdata("file (stdin)"));
@@ -249,7 +303,7 @@ public class Stdlib {
 
         LuaTable math = new LuaTable();
         set(g, "math", math);
-        set(math, "pi", LuaValue.of(Math.PI));
+        MathLib.install(math, new java.util.Random());
 
         LuaTable coroutine = new LuaTable();
         set(g, "coroutine", coroutine);
@@ -285,11 +339,31 @@ public class Stdlib {
 
     // ---- utilidades ----
 
-    private static void set(LuaTable t, String name, LuaValue v) {
+    // Dígitos de s en la base dada (con espacios y signo opcionales); nil si algún carácter no es válido.
+    private static LuaValue parseInBase(String s, int base) {
+        int i = 0, j = s.length();
+        while (i < j && Character.isWhitespace(s.charAt(i))) i++;
+        while (j > i && Character.isWhitespace(s.charAt(j - 1))) j--;
+        boolean neg = false;
+        if (i < j && s.charAt(i) == '-') {
+            neg = true;
+            i++;
+        }
+        if (i >= j) return LuaNil.NIL;
+        long acc = 0;
+        for (; i < j; i++) {
+            int d = Character.digit(s.charAt(i), base);
+            if (d < 0 || s.charAt(i) > 'z') return LuaNil.NIL;
+            acc = acc * base + d;
+        }
+        return LuaValue.of(neg ? -acc : acc);
+    }
+
+    static void set(LuaTable t, String name, LuaValue v) {
         t.rawset(LuaValue.of(name), v);
     }
 
-    private static LuaValue[] one(LuaValue v) { return new LuaValue[] { v }; }
+    static LuaValue[] one(LuaValue v) { return new LuaValue[] { v }; }
 
     private static LuaValue[] prepend(LuaValue first, LuaValue[] rest) {
         LuaValue[] r = new LuaValue[rest.length + 1];

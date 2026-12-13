@@ -14,7 +14,7 @@ import lua.interp.LuaString;
 import lua.interp.LuaSyntaxError;
 import lua.interp.LuaTable;
 import lua.interp.LuaValue;
-import lua.interp.Stdlib;
+import lua.interp.VisualizerLib;
 import lua.interp.SubsetValidator;
 
 import org.springframework.stereotype.Service;
@@ -60,7 +60,7 @@ public class TraceService {
 
     private Trace execute(String code) {
         TraceRecorder recorder = new TraceRecorder();
-        LuaTable globals = Stdlib.createGlobals(recorder.out());
+        LuaTable globals = VisualizerLib.createGlobals(recorder.out());
         recorder.watchGlobals(globals);
 
         LuaParser.Start_Context tree;
