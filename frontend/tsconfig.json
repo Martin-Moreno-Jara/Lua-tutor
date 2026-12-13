@@ -11,7 +11,7 @@
     "skipLibCheck": true,
     "noEmit": true,
     "types": ["vite/client", "node", "vitest/globals", "@testing-library/jest-dom"],
-    "paths": { "@fixtures/*": ["../shared/fixtures/*"] }
+    "paths": { "@fixtures/*": ["../shared/fixtures/*"], "@examples/*": ["../shared/examples/*"] }
   },
   "include": ["src", "vite.config.ts"]
 }

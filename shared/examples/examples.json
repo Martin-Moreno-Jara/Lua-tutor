@@ -1,0 +1,8 @@
+[
+  { "id": "factorial", "title": "Factorial recursivo", "status": "ok" },
+  { "id": "bubble-sort", "title": "Bubble sort sobre una tabla", "status": "ok" },
+  { "id": "min-max", "title": "Retorno múltiple (mínimo y máximo)", "status": "ok" },
+  { "id": "pairs", "title": "for … in pairs sobre un diccionario", "status": "ok" },
+  { "id": "runtime-error", "title": "Error de runtime", "status": "runtime_error" },
+  { "id": "unsupported", "title": "Construcción no soportada (goto)", "status": "unsupported" }
+]

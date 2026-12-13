@@ -462,17 +462,17 @@ lo que está dentro funciona, incluida la librería prometida.
 
 ### Tarea 7.3: Ejemplos y guion de la demo
 
-- [ ] Añadir un selector de ejemplos precargados:
+- [x] Añadir un selector de ejemplos precargados:
   1. factorial recursivo,
   2. bubble sort sobre una tabla,
   3. retorno múltiple (mínimo y máximo),
   4. `for … in pairs` sobre un diccionario,
   5. error de runtime,
   6. construcción no soportada.
-- [ ] Escribir `docs/demo.md` con el guion de 5 minutos: qué es (1 min),
+- [x] Escribir `docs/demo.md` con el guion de 5 minutos: qué es (1 min),
   arquitectura ANTLR → Visitor → traza → React (1 min) y demo con los ejemplos
   1, 2 y 5 (3 min).
-- [ ] Hacer un ensayo con cronómetro.
+- [ ] Hacer un ensayo con cronómetro. *(Pendiente del equipo: el guion trae casillas para anotar los tiempos.)*
 - **Pruebas:** cada ejemplo precargado tiene una prueba en el backend que
   verifica que se ejecuta con el `status` esperado, para que la demo no se
   rompa por un cambio de último minuto.
