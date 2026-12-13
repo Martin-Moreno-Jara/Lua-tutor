@@ -182,7 +182,7 @@ public final class Ops {
     }
 
     /** El número tal cual, o el string convertido a número (" -10 " da -10); null si no se puede convertir. */
-    private static LuaValue toNumber(LuaValue v) {
+    static LuaValue toNumber(LuaValue v) {
         if (isNumber(v)) return v;
         if (!(v instanceof LuaString)) return null;
         String s = ((LuaString) v).value;
@@ -406,6 +406,9 @@ public final class Ops {
                 if (v != LuaNil.NIL) return v;
                 h = metamethod(t, "__index");
                 if (h == LuaNil.NIL) return LuaNil.NIL;
+            } else if (t instanceof LuaString) {
+                // Los strings comparten una metatabla cuyo __index es la librería string: s:upper()
+                return StringLib.TABLE.rawget(k);
             } else {
                 h = metamethod(t, "__index");
                 if (h == LuaNil.NIL) throw indexError(t);

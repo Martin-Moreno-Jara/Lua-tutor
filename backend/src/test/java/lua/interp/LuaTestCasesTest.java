@@ -118,7 +118,7 @@ public class LuaTestCasesTest {
         return out;
     }
 
-    private static void check(Path in, Path expectedFile) throws Exception {
+    static void check(Path in, Path expectedFile) throws Exception {
         String expected = new String(Files.readAllBytes(expectedFile), BYTES);
         String actual = runInterpreter(in);
         if (!expected.equals(actual)) {

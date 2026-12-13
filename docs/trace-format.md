@@ -35,11 +35,32 @@ falló la petición misma (cuerpo inválido, servidor caído).
 `step_limit` y la recursión infinita están en español. Los de `runtime_error`
 vienen tal cual del intérprete (en inglés, como los de Lua) y no llevan el
 prefijo `main:línea:`, porque la línea va aparte en `error.line`. Para
-`unsupported` nombra la construcción (por ejemplo `goto no está soportado`).
+`unsupported` nombra la construcción (por ejemplo `goto no está soportado en el visualizador`).
 
 Una **recursión infinita** es un `runtime_error` con el mensaje `stack overflow`:
 el intérprete corta al pasar de 200 frames apilados (sin contar `main`), antes de
 que el límite de pasos la convierta en un `step_limit`.
+
+En `unsupported` la traza trae además `errors`: la lista de **todas** las
+construcciones fuera del subconjunto, en orden de línea (`error` es la primera).
+Son `goto`, las etiquetas `::x::`, `<const>`, `<close>`, los varargs `...` y la
+definición de métodos con `:` (llamar a un método con `obj:m()` sí está permitido).
+Se rechazan antes de ejecutar nada. En los demás estados `errors` no aparece.
+Un error de sintaxis tiene prioridad sobre `unsupported`.
+
+## Librería del subconjunto
+
+El programa corre con una tabla de globales reducida (`VisualizerLib`): `print`, `type`,
+`tostring`, `tonumber`, `ipairs`, `pairs`, `table.insert`, `table.remove`,
+`string.len/sub/upper/lower/rep/format` (con `%d`, `%s`, `%f`, `%.Nf` y `%%`; también como
+métodos, `s:upper()`) y `math.floor/ceil/abs/max/min/sqrt/random/pi/huge`. `math.random` usa
+una semilla fija, así que la misma ejecución da siempre la misma traza.
+
+Cualquier otra función de la librería estándar (`setmetatable`, `pcall`, `error`,
+`coroutine.create`, `table.sort`, `string.gsub`, `io.write`…) existe pero al llamarla da un
+`runtime_error` con el mensaje `'nombre' no está soportado en el visualizador`, en la línea de la
+llamada. `error` y `pcall` están fuera, así que un `runtime_error` siempre viene del propio
+intérprete (operar con `nil`, indexar un valor que no es tabla, argumentos inválidos…).
 
 ## Pasos
 

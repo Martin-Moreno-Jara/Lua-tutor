@@ -15,6 +15,14 @@ public class LuaError extends RuntimeException {
         this.value = value;
     }
 
+    /**
+     * Texto con caracteres fuera de ASCII (un mensaje en español) en la forma en que Lua guarda los
+     * strings: un char por byte, con el texto codificado en UTF-8. Sin esto, "está" se vería "estÃ¡".
+     */
+    public static String asBytes(String text) {
+        return new String(text.getBytes(java.nio.charset.StandardCharsets.UTF_8), java.nio.charset.StandardCharsets.ISO_8859_1);
+    }
+
     /** Crea un error de ejecución sin posición a partir de un mensaje. */
     public LuaError(String message) {
         this(new LuaString(message));

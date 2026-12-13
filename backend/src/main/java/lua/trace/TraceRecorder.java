@@ -129,7 +129,7 @@ public final class TraceRecorder implements ExecutionObserver {
     public void enterFunction(LuaClosure function, Scope scope) {
         if (frames.size() > MAX_DEPTH) {
             pendingCallee = null;
-            LuaError e = new LuaError("main:" + top().line + ": stack overflow (recursión demasiado profunda)");
+            LuaError e = new LuaError(LuaError.asBytes("main:" + top().line + ": stack overflow (recursión demasiado profunda)"));
             e.positioned = true;
             throw e;
         }
