@@ -68,14 +68,15 @@ Las funciones nativas (`print`, `table.insert`, `math.floor`…) no generan
 
 ```jsonc
 {
-  "name":   "fact",                          // "main" para el chunk; "función anónima" si no tiene nombre
+  "name":   "fact",                          // "main" para el chunk; la expresión llamada ("fact", "t.f", "obj:m"); "función anónima" si no es un nombre
   "line":   5,                               // línea en la que está detenido ese frame
   "locals": [ { "name": "n", "value": V } ],  // orden de declaración; con shadowing, solo la visible
   "returnValues": [ V ]                      // SOLO en el frame que sale en un paso "return"
 }
 ```
 
-Los frames que no son el actual muestran la línea de su llamada pendiente. Las
+Cada frame lista solo sus propias locales (parámetros y declaradas dentro), no las
+variables de afuera que captura. Los frames que no son el actual muestran la línea de su llamada pendiente. Las
 locales a nivel de chunk (`local t = {}` en el programa) son locales de `main`.
 
 ### Variable

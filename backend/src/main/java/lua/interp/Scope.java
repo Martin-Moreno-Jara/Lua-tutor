@@ -56,4 +56,22 @@ public class Scope {
         }
         return out;
     }
+
+    // Como visible(), pero solo con los scopes desde root hacia adentro: las locales propias de
+    // una llamada (parámetros y declaradas dentro), sin las variables de afuera que captura.
+    public LinkedHashMap<String, LuaValue> visibleFrom(Scope root) {
+        List<Scope> chain = new ArrayList<Scope>();
+        for (Scope s = this; s != null; s = s.parent) {
+            chain.add(0, s);
+            if (s == root) break;
+        }
+        LinkedHashMap<String, LuaValue> out = new LinkedHashMap<String, LuaValue>();
+        for (Scope s : chain) {
+            for (Map.Entry<String, Cell> e : s.symbolTable.entrySet()) {
+                out.remove(e.getKey());
+                out.put(e.getKey(), e.getValue().value);
+            }
+        }
+        return out;
+    }
 }

@@ -32,8 +32,9 @@ import lua.interp.Scope;
  * <p>Uso: pasar {@link #out()} a {@code Stdlib.createGlobals}, la tabla resultante a
  * {@link #watchGlobals} y la propia instancia como observador de {@code Interpreter.load}.
  *
- * <p>Provisional hasta la tarea 3.1: hay un único frame "main"; dentro de una función muestra
- * las locales que ve esa función.
+ * <p>Mantiene la pila de frames: "main" abajo y uno más por cada función del usuario en curso
+ * (evento "call" al entrar, "return" al salir). Cada frame guarda su scope y la última línea en
+ * que estuvo, de modo que los frames inferiores muestran su llamada pendiente.
  */
 public final class TraceRecorder implements ExecutionObserver {
 
@@ -52,8 +53,27 @@ public final class TraceRecorder implements ExecutionObserver {
     // Cada tabla recibe un id estable (1, 2, 3...) la primera vez que aparece.
     private final IdentityHashMap<LuaTable, Integer> tableIds = new IdentityHashMap<LuaTable, Integer>();
 
-    private Scope chunkScope;   // scope del primer paso: el del bloque principal del programa
-    private int lastLine;
+    /** Un frame en curso: su nombre, la última línea en que estuvo y el scope de esa línea. */
+    private static final class ActiveFrame {
+        final String name;
+        final Scope root;   // scope de la llamada: de aquí hacia adentro son sus locales; null en main
+        int line;
+        Scope scope;
+
+        ActiveFrame(String name, int line, Scope root) {
+            this.name = name;
+            this.line = line;
+            this.root = root;
+            this.scope = root;
+        }
+    }
+
+    private final List<ActiveFrame> frames = new ArrayList<ActiveFrame>();
+    private String pendingCallee;   // pista de callingAs para el siguiente enterFunction
+
+    public TraceRecorder() {
+        frames.add(new ActiveFrame("main", 0, null));
+    }
 
     /** Destino de print e io.write de esta ejecución. */
     public PrintStream out() {
@@ -76,25 +96,59 @@ public final class TraceRecorder implements ExecutionObserver {
 
     @Override
     public void beforeStatement(int line, Scope scope) {
-        if (chunkScope == null) chunkScope = scope;
-        lastLine = line;
-        steps.add(snapshot(line, "line", line, scope));
+        ActiveFrame top = top();
+        top.line = line;
+        top.scope = scope;
+        steps.add(snapshot(line, "line", null));
+    }
+
+    @Override
+    public void callingAs(String calleeName) {
+        pendingCallee = calleeName;
+    }
+
+    @Override
+    public void enterFunction(LuaClosure function, Scope scope) {
+        String name = pendingCallee != null ? pendingCallee
+                : function.name() != null ? function.name() : "función anónima";
+        pendingCallee = null;
+        frames.add(new ActiveFrame(name, function.line(), scope));
+        steps.add(snapshot(function.line(), "call", null));
+    }
+
+    @Override
+    public void exitFunction(LuaValue[] returnValues) {
+        List<Value> values = new ArrayList<Value>();
+        for (LuaValue v : returnValues) values.add(value(v));
+        // El frame que sale sigue en la pila en este paso; desaparece en el siguiente.
+        steps.add(snapshot(top().line, "return", values));
+        frames.remove(frames.size() - 1);
     }
 
     /** Cierra la traza con el paso final "end" (sin línea): estado y salida finales del programa. */
     public void finish() {
-        // Frame main detenido en la última línea ejecutada (1 si el programa estaba vacío).
-        steps.add(snapshot(null, "end", Math.max(lastLine, 1), chunkScope));
+        ActiveFrame main = frames.get(0);
+        if (main.line < 1) main.line = 1;   // programa vacío
+        steps.add(snapshot(null, "end", null));
     }
 
-    private Step snapshot(Integer line, String event, int frameLine, Scope scope) {
-        List<Variable> locals = new ArrayList<Variable>();
-        if (scope != null) {
-            for (Map.Entry<String, LuaValue> e : scope.visible().entrySet()) {
-                locals.add(new Variable(e.getKey(), value(e.getValue())));
+    private ActiveFrame top() {
+        return frames.get(frames.size() - 1);
+    }
+
+    private Step snapshot(Integer line, String event, List<Value> returnValues) {
+        List<Frame> stack = new ArrayList<Frame>();
+        for (int i = 0; i < frames.size(); i++) {
+            ActiveFrame f = frames.get(i);
+            List<Variable> locals = new ArrayList<Variable>();
+            if (f.scope != null) {
+                for (Map.Entry<String, LuaValue> e : f.scope.visibleFrom(f.root).entrySet()) {
+                    locals.add(new Variable(e.getKey(), value(e.getValue())));
+                }
             }
+            boolean exiting = returnValues != null && i == frames.size() - 1;
+            stack.add(new Frame(f.name, f.line, locals, exiting ? returnValues : null));
         }
-        List<Frame> stack = Collections.singletonList(new Frame("main", frameLine, locals));
         Map<String, Object> heap = Collections.emptyMap();
         return new Step(line, event, stack, globals(), heap,
                 Bytes.toText(buffer.toString(StandardCharsets.ISO_8859_1)));

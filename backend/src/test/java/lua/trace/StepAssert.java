@@ -71,6 +71,44 @@ public final class StepAssert {
         return this;
     }
 
+    /**
+     * La pila completa, de abajo (main) hacia arriba, un texto por frame: "nombre[local=valor, ...]"
+     * (sin corchetes si no tiene locales). Ej.: {@code stackIs("main", "fact[n=3]", "fact[n=2]")}.
+     */
+    public StepAssert stackIs(String... expected) {
+        List<String> actual = new ArrayList<String>();
+        for (Frame f : step.stack()) {
+            List<String> ls = texts(f.locals());
+            actual.add(ls.isEmpty() ? f.name() : f.name() + "[" + String.join(", ", ls) + "]");
+        }
+        if (!actual.equals(Arrays.asList(expected))) {
+            throw owner.fail("paso " + n + ": pila esperada " + Arrays.asList(expected) + ", obtenida " + actual);
+        }
+        return this;
+    }
+
+    /** La línea en la que está detenido cada frame, de abajo hacia arriba. */
+    public StepAssert frameLinesAre(Integer... expected) {
+        List<Integer> actual = new ArrayList<Integer>();
+        for (Frame f : step.stack()) actual.add(f.line());
+        if (!actual.equals(Arrays.asList(expected))) {
+            throw owner.fail("paso " + n + ": líneas de frames esperadas " + Arrays.asList(expected) + ", obtenidas " + actual);
+        }
+        return this;
+    }
+
+    /** Los valores que retorna el frame que sale (el de arriba), como texto. Solo en pasos "return". */
+    public StepAssert returnsAre(String... expected) {
+        List<Value> rv = currentFrame().returnValues();
+        if (rv == null) throw owner.fail("paso " + n + ": el frame actual no tiene returnValues");
+        List<String> actual = new ArrayList<String>();
+        for (Value v : rv) actual.add(ValueText.of(v));
+        if (!actual.equals(Arrays.asList(expected))) {
+            throw owner.fail("paso " + n + ": retorna esperado " + Arrays.asList(expected) + ", obtenido " + actual);
+        }
+        return this;
+    }
+
     private Frame currentFrame() {
         if (step.stack().isEmpty()) throw owner.fail("paso " + n + ": la pila está vacía");
         return step.stack().get(step.stack().size() - 1);

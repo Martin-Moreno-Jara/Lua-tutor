@@ -8,16 +8,33 @@ interface StatePanelProps {
   previous: Step | undefined
 }
 
-/** Globales y frames del paso actual, con las variables que cambiaron resaltadas. */
+/** Globales y pila de frames del paso actual (el actual arriba), con las variables que cambiaron resaltadas. */
 export default function StatePanel({ step, previous }: StatePanelProps) {
   if (!step) return null
   const changed = changedVariables(previous, step)
   return (
     <div className="state">
       <VariableTable title="Globales" variables={step.globals} keyPrefix="global:" changed={changed} />
-      {step.stack.map((frame, i) => (
-        <VariableTable key={i} title={frame.name} variables={frame.locals} keyPrefix={`frame:${i}:`} changed={changed} />
-      ))}
+      {/* La pila se dibuja con el frame actual arriba y main al final. */}
+      {step.stack.map((frame, i) => ({ frame, i })).reverse().map(({ frame, i }) => {
+        const current = i === step.stack.length - 1
+        return (
+          <div
+            key={i}
+            role="group"
+            aria-label={`Frame ${frame.name}`}
+            className={current ? 'frame current' : 'frame'}
+            data-current={current}
+          >
+            <VariableTable title={frame.name} variables={frame.locals} keyPrefix={`frame:${i}:`} changed={changed} />
+            {frame.returnValues && (
+              <p className="returns">
+                retorna: {frame.returnValues.length === 0 ? '(nada)' : frame.returnValues.map(formatValue).join(', ')}
+              </p>
+            )}
+          </div>
+        )
+      })}
     </div>
   )
 }

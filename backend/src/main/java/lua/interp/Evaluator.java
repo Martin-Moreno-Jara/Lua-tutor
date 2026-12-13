@@ -770,7 +770,7 @@ public class Evaluator extends LuaParserBaseVisitor<Object> {
     private LuaValue[] call(ParserRuleContext ctx, LuaParser.PrefixexpContext fn, LuaParser.ArgsContext args) {
         LuaValue f = evalOne(fn);
         LuaValue[] a = evalArgs(args);
-        return invoke(ctx, f, a);
+        return invoke(ctx, f, a, calleeName(fn, null));
     }
 
     // obj:m(args) equivale a obj.m(obj, args), pero obj se evalúa UNA sola vez.
@@ -782,18 +782,30 @@ public class Evaluator extends LuaParserBaseVisitor<Object> {
         LuaValue[] a = new LuaValue[rest.length + 1];
         a[0] = obj;                                        // self (contrato §5.2)
         System.arraycopy(rest, 0, a, 1, rest.length);
-        return invoke(ctx, f, a);
+        return invoke(ctx, f, a, calleeName(objExp, name));
     }
 
     // Fija la línea de la llamada justo antes de llamar (los argumentos pudieron
     // contener otras llamadas que la cambiaron) y la restaura al volver, porque
     // el cuerpo de la función llamada la movió a sus propias líneas.
-    private LuaValue[] invoke(ParserRuleContext ctx, LuaValue f, LuaValue[] args) {
+    private LuaValue[] invoke(ParserRuleContext ctx, LuaValue f, LuaValue[] args, String calleeName) {
         int line = ctx.getStart().getLine();
         Interpreter.LINE.set(line);
+        if (f instanceof LuaClosure) observer.callingAs(calleeName);
         LuaValue[] r = Ops.call(f, args);
         Interpreter.LINE.set(line);
         return r;
+    }
+
+    // Nombre con que se llama una función, para el visualizador: "f", "t.f" u "obj:m" si la
+    // expresión es un nombre (con campos); null si es otra cosa, como fs[1] o (function() end).
+    private static final java.util.regex.Pattern DOTTED_NAME =
+            java.util.regex.Pattern.compile("[A-Za-z_]\\w*(\\.[A-Za-z_]\\w*)*");
+
+    private static String calleeName(LuaParser.PrefixexpContext fn, String method) {
+        String text = fn.getText();
+        if (!DOTTED_NAME.matcher(text).matches()) return null;
+        return method == null ? text : text + ":" + method;
     }
 
     // args: '(' explist? ')' | tableconstructor | string

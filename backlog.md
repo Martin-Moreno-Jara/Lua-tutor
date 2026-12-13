@@ -304,16 +304,16 @@ distingue cada tipo.
 Objetivo: ver cómo se apilan y desapilan los frames en una recursión, con los
 valores que retorna cada llamada.
 
-### Tarea 3.1: Frames en el backend
+### Tarea 3.1 ✅: Frames en el backend
 
-- [ ] Mantener una pila explícita de frames en el recorder. Se apila al entrar
+- [x] Mantener una pila explícita de frames en el recorder. Se apila al entrar
   a una `LuaClosure` (evento `call`, en la línea de la definición) y se
   desapila al salir (evento `return`, con `returnValues`).
-- [ ] El frame toma su nombre de la expresión llamada: `fact`, `t.f` o
+- [x] El frame toma su nombre de la expresión llamada: `fact`, `t.f` o
   `función anónima` cuando no tiene nombre.
-- [ ] Cada frame muestra sus propios locales: los parámetros y los declarados
+- [x] Cada frame muestra sus propios locales: los parámetros y los declarados
   dentro.
-- [ ] Cubrir los retornos múltiples. `return a, b` muestra los dos valores, y
+- [x] Cubrir los retornos múltiples. `return a, b` muestra los dos valores, y
   `local x, y = f()` los recibe.
 - **Pruebas:**
   - En `fact(3)`, el máximo de frames es 4 (main y tres de `fact`), con `n`
@@ -322,11 +322,11 @@ valores que retorna cada llamada.
   - Una función que retorna `a, b` produce un paso `return` con 2 valores.
   - Llamar a `print` no abre frame.
 
-### Tarea 3.2: Pila de llamadas en el frontend
+### Tarea 3.2 ✅: Pila de llamadas en el frontend
 
-- [ ] Mostrar los frames apilados, con el actual arriba y destacado. En un
+- [x] Mostrar los frames apilados, con el actual arriba y destacado. En un
   paso `return`, se muestra "retorna: …" en el frame que sale.
-- [ ] Usar la fixture `fact` para el caso visual de la recursión.
+- [x] Usar la fixture `fact` para el caso visual de la recursión.
 - **Pruebas:** en Testing Library, con la fixture `fact` en el paso de máxima
   profundidad, se ven 4 frames y el de arriba tiene `n = 1`.
 
