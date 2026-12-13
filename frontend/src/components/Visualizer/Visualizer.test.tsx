@@ -2,6 +2,8 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import hello from '@fixtures/hello.json'
 import helloCode from '@fixtures/hello.lua?raw'
+import errorTrace from '@fixtures/error.json'
+import errorCode from '@fixtures/error.lua?raw'
 import Visualizer from './Visualizer'
 import type { Trace } from '../../lib/trace'
 
@@ -91,5 +93,51 @@ describe('Visualizer', () => {
     expect(button('Último')).toBeDisabled()
     expect(button('Anterior')).toBeEnabled()
     expect(button('Primero')).toBeEnabled()
+  })
+})
+
+describe('Visualizer con un error de runtime', () => {
+  // Fixture error: 1: local t = nil   2: print("antes")   3: print(t.x)
+  // Pasos: líneas 1, 2, 3 y un último paso "error" en la línea 3 (4 pasos).
+  const renderError = () => render(<Visualizer code={errorCode} trace={errorTrace as unknown as Trace} />)
+  const message = 'Error en la línea 3: attempt to index a nil value'
+  const goLast = () => userEvent.click(button('Último'))
+
+  it('se puede navegar normalmente por los pasos hasta el error', async () => {
+    renderError()
+    expect(screen.getByText('Paso 1 de 4')).toBeInTheDocument()
+    await userEvent.click(button('Siguiente'))
+    expect(screen.getByText('Paso 2 de 4')).toBeInTheDocument()
+  })
+
+  it('el mensaje aparece en la consola solo en el último paso', async () => {
+    renderError()
+    for (let i = 0; i < 3; i++) {
+      expect(consoleRegion()).not.toHaveTextContent(message)
+      await userEvent.click(button('Siguiente'))
+    }
+    expect(consoleRegion()).toHaveTextContent(message)
+  })
+
+  it('el último paso resalta en rojo la línea del error y los anteriores no', async () => {
+    renderError()
+    await userEvent.click(button('Siguiente'))   // paso 2: línea 2, sin error
+    const current = () =>
+      within(codeRegion()).getAllByRole('listitem').find((li) => li.getAttribute('aria-current') === 'true')!
+    expect(current()).toHaveAttribute('data-error', 'false')
+    await goLast()
+    expect(lineNumber(current())).toBe('3')
+    expect(current()).toHaveAttribute('data-error', 'true')
+  })
+
+  it('con el límite de pasos también se muestra el mensaje en el último paso', async () => {
+    const limit = {
+      ...errorTrace,
+      status: 'step_limit',
+      error: { line: 3, message: 'El programa superó 1000 pasos (¿bucle infinito?)' },
+    } as unknown as Trace
+    render(<Visualizer code={errorCode} trace={limit} />)
+    await goLast()
+    expect(consoleRegion()).toHaveTextContent('El programa superó 1000 pasos')
   })
 })

@@ -110,4 +110,41 @@ class TraceControllerTest {
                 .andExpect(jsonPath("$.steps[3].heap.1.entries[1].value.value").value("v"))
                 .andExpect(jsonPath("$.steps[0].heap").isEmpty());
     }
+
+    @Test
+    void unErrorDeSintaxisEsHttp200ConStatusYSinPasos() throws Exception {
+        trace("x = 1 +")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("syntax_error"))
+                .andExpect(jsonPath("$.error.line").value(1))
+                .andExpect(jsonPath("$.error.message").isNotEmpty())
+                .andExpect(jsonPath("$.steps").isEmpty());
+    }
+
+    @Test
+    void unErrorDeRuntimeEsHttp200ConLosPasosYElPasoError() throws Exception {
+        trace("print(1)\nlocal t = nil\nprint(t.x)")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("runtime_error"))
+                .andExpect(jsonPath("$.error.line").value(3))
+                .andExpect(jsonPath("$.steps.length()").value(4))
+                .andExpect(jsonPath("$.steps[3].event").value("error"))
+                .andExpect(jsonPath("$.steps[3].line").value(3))
+                .andExpect(jsonPath("$.steps[3].stdout").value("1\n"));
+    }
+
+    @Test
+    void unBucleInfinitoEsHttp200ConStepLimit() throws Exception {
+        trace("while true do end")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("step_limit"))
+                .andExpect(jsonPath("$.steps.length()").value(1000));
+    }
+
+    @Test
+    void unaRecursionInfinitaEsHttp200ConRuntimeError() throws Exception {
+        trace("function f() return f() end\nf()")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("runtime_error"));
+    }
 }

@@ -369,17 +369,17 @@ a la misma tabla muestran la misma referencia.
 Objetivo: cuando algo falla, el usuario ve qué pasó, en qué línea y en qué
 estado quedó el programa.
 
-### Tarea 5.1: Errores en el backend
+### Tarea 5.1 ✅: Errores en el backend
 
-- [ ] **Errores de sintaxis:** registrar un listener de errores en ANTLR y
+- [x] **Errores de sintaxis:** registrar un listener de errores en ANTLR y
   devolver `status: "syntax_error"` con la línea y el mensaje, sin pasos.
-- [ ] **Errores de runtime:** devolver `status: "runtime_error"`. Los pasos
+- [x] **Errores de runtime:** devolver `status: "runtime_error"`. Los pasos
   hasta el error se conservan y se añade un último paso con
   `event: "error"`, la línea y el mensaje.
-- [ ] **Límite de pasos:** al llegar a 1000 pasos, la ejecución se detiene con
+- [x] **Límite de pasos:** al llegar a 1000 pasos, la ejecución se detiene con
   `status: "step_limit"` y el mensaje "El programa superó 1000 pasos (¿bucle
   infinito?)".
-- [ ] **Recursión infinita:** se reporta como error de runtime (desbordamiento
+- [x] **Recursión infinita:** se reporta como error de runtime (desbordamiento
   de pila), no como un 500.
 - **Pruebas:**
   - `x = 1 +` da un error de sintaxis en la línea 1.
@@ -389,11 +389,11 @@ estado quedó el programa.
   - `function f() return f() end f()` da un error de runtime y el servidor no
     se cae.
 
-### Tarea 5.2: Errores en el frontend
+### Tarea 5.2 ✅: Errores en el frontend
 
-- [ ] Para un error de sintaxis o una construcción no soportada, se muestra un
+- [x] Para un error de sintaxis o una construcción no soportada, se muestra un
   banner con la línea, y esa línea se marca en el editor.
-- [ ] Para un error de runtime o el límite de pasos, se permite navegar
+- [x] Para un error de runtime o el límite de pasos, se permite navegar
   normalmente. El último paso resalta la línea en rojo y muestra el mensaje en
   la consola.
 - **Pruebas:** en Testing Library, una fixture con error de runtime muestra el

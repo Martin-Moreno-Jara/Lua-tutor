@@ -24,7 +24,7 @@ class FixturesTest {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     @ParameterizedTest(name = "{0}")
-    @ValueSource(strings = { "hello", "vars", "fact" })
+    @ValueSource(strings = { "hello", "vars", "fact", "error" })
     void elBackendProduceExactamenteLaTrazaDeLaFixture(String name) throws Exception {
         String code = new String(Files.readAllBytes(FIXTURES.resolve(name + ".lua")), StandardCharsets.UTF_8);
         JsonNode expected = JSON.readTree(FIXTURES.resolve(name + ".json").toFile());

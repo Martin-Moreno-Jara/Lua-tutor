@@ -14,6 +14,7 @@ import java.util.Map;
 import lua.interp.ExecutionObserver;
 import lua.interp.LuaBoolean;
 import lua.interp.LuaClosure;
+import lua.interp.LuaError;
 import lua.interp.LuaFloat;
 import lua.interp.LuaFunction;
 import lua.interp.LuaInteger;
@@ -43,6 +44,21 @@ public final class TraceRecorder implements ExecutionObserver {
     // llega al buffer de inmediato, así que stdout está al día en cada paso.
     private final PrintStream out = new PrintStream(buffer, true, StandardCharsets.ISO_8859_1);
     private final List<Step> steps = new ArrayList<Step>();
+
+    /** Pasos máximos de una traza, contando el último (end o error). */
+    public static final int MAX_STEPS = 1000;
+    /** Frames máximos apilados (sin contar main): más allá es recursión infinita. */
+    public static final int MAX_DEPTH = 200;
+
+    /** Se lanza al intentar registrar un paso más allá del límite; la atrapa {@link TraceService}. */
+    public static final class StepLimitExceeded extends RuntimeException {
+        public final int line;
+
+        StepLimitExceeded(int line) {
+            super(null, null, false, false);
+            this.line = line;
+        }
+    }
 
     // Globales: las que había al empezar (nombre -> valor original) y el orden en que el
     // programa creó o cambió las demás.
@@ -97,6 +113,7 @@ public final class TraceRecorder implements ExecutionObserver {
 
     @Override
     public void beforeStatement(int line, Scope scope) {
+        checkLimit(line);
         ActiveFrame top = top();
         top.line = line;
         top.scope = scope;
@@ -110,6 +127,13 @@ public final class TraceRecorder implements ExecutionObserver {
 
     @Override
     public void enterFunction(LuaClosure function, Scope scope) {
+        if (frames.size() > MAX_DEPTH) {
+            pendingCallee = null;
+            LuaError e = new LuaError("main:" + top().line + ": stack overflow (recursión demasiado profunda)");
+            e.positioned = true;
+            throw e;
+        }
+        checkLimit(function.line());
         String name = pendingCallee != null ? pendingCallee
                 : function.name() != null ? function.name() : "función anónima";
         pendingCallee = null;
@@ -119,6 +143,7 @@ public final class TraceRecorder implements ExecutionObserver {
 
     @Override
     public void exitFunction(LuaValue[] returnValues) {
+        checkLimit(top().line);
         List<Value> values = new ArrayList<Value>();
         for (LuaValue v : returnValues) values.add(value(v));
         // El frame que sale sigue en la pila en este paso; desaparece en el siguiente.
@@ -131,6 +156,22 @@ public final class TraceRecorder implements ExecutionObserver {
         ActiveFrame main = frames.get(0);
         if (main.line < 1) main.line = 1;   // programa vacío
         steps.add(snapshot(null, "end", null));
+    }
+
+    /** Cierra la traza con el paso final "error": el estado en que quedó el programa al fallar. */
+    public void fail(int line) {
+        top().line = line;
+        steps.add(snapshot(line, "error", null));
+    }
+
+    /** La línea en que está detenido el frame actual (1 si aún no se ejecutó nada). */
+    public int currentLine() {
+        return Math.max(top().line, 1);
+    }
+
+    // Deja siempre lugar para el paso final (end o error): los demás pasos llegan hasta MAX_STEPS - 1.
+    private void checkLimit(int line) {
+        if (steps.size() >= MAX_STEPS - 1) throw new StepLimitExceeded(line);
     }
 
     private ActiveFrame top() {

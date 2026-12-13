@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Trace } from '../../lib/trace'
 import { BackendError, fetchTrace } from '../../lib/api'
 import Visualizer from '../Visualizer/Visualizer'
+import Editor from '../Editor/Editor'
 import '../../styles/App.css'
 
 interface AppProps {
@@ -15,13 +16,25 @@ export default function App({ initialCode = '' }: AppProps) {
   const [trace, setTrace] = useState<Trace | null>(null)
   const [running, setRunning] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Error de sintaxis o construcción no soportada: no hay pasos, así que se queda en el editor.
+  const [problem, setProblem] = useState<{ title: string; line: number; message: string } | null>(null)
+  const [markedLine, setMarkedLine] = useState<number | null>(null)
 
   async function run() {
     if (running) return
     setRunning(true)
     setError(null)
+    setProblem(null)
+    setMarkedLine(null)
     try {
-      setTrace(await fetchTrace(code))
+      const result = await fetchTrace(code)
+      if (result.steps.length === 0 && result.error) {
+        const title = result.status === 'unsupported' ? 'Construcción no soportada' : 'Error de sintaxis'
+        setProblem({ title, line: result.error.line, message: result.error.message })
+        setMarkedLine(result.error.line)
+      } else {
+        setTrace(result)
+      }
     } catch (e) {
       setError(e instanceof BackendError ? e.message : 'Error inesperado al ejecutar el programa.')
     } finally {
@@ -42,12 +55,19 @@ export default function App({ initialCode = '' }: AppProps) {
         </button>
       </header>
       <main className="editor">
-        <textarea
-          aria-label="Código fuente"
+        <Editor
           value={code}
-          onChange={(e) => setCode(e.target.value)}
-          spellCheck={false}
+          onChange={(value) => {
+            setCode(value)
+            setMarkedLine(null)   // al editar, la línea marcada ya no es confiable
+          }}
+          errorLine={markedLine}
         />
+        {problem && (
+          <p role="alert" className="error">
+            {problem.title} en la línea {problem.line}: {problem.message}
+          </p>
+        )}
         {error && <p role="alert" className="error">{error}</p>}
       </main>
     </div>

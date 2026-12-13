@@ -17,7 +17,9 @@ body { margin: 0; font-family: system-ui, sans-serif; }
 .line-text { white-space: pre; }
 .console { margin: 0; font-family: ui-monospace, monospace; white-space: pre-wrap; }
 .editor { flex: 1; display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; }
-.editor textarea { flex: 1; min-height: 20rem; font-family: ui-monospace, monospace; font-size: 0.95rem; padding: 0.5rem; resize: vertical; }
+.editor-box { position: relative; flex: 1; display: flex; min-height: 20rem; }
+.editor-area { flex: 1; position: relative; background: transparent; font-family: ui-monospace, monospace; font-size: 0.95rem; line-height: 1.4; padding: 0.5rem; resize: vertical; white-space: pre; overflow: auto; }
+.error-band { position: absolute; left: 0; right: 0; background: #fde8e8; border-left: 3px solid #c0392b; pointer-events: none; }
 .error { margin: 0; padding: 0.5rem 0.8rem; background: #fde8e8; border: 1px solid #e0a0a0; border-radius: 4px; color: #8a1c1c; }
 .app-header > button { padding: 0.25rem 0.9rem; cursor: pointer; }
 .app-header > button:disabled { cursor: default; }
@@ -43,3 +45,5 @@ body { margin: 0; font-family: system-ui, sans-serif; }
 .card-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.2rem; }
 .card .empty { margin: 0; color: #999; font-style: italic; }
 .value-table { cursor: pointer; }
+.code-line.error-line { background: #fde8e8; border-left-color: #c0392b; color: #8a1c1c; font-weight: 600; }
+.console-error { margin: 0.4rem 0 0; font-family: ui-monospace, monospace; color: #c0392b; font-weight: 600; }

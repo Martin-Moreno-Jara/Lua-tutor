@@ -28,8 +28,21 @@ public class Interpreter {
     // (también las de las funciones definidas dentro del chunk).
     public static LuaFunction load(String code, final String chunkName, final LuaTable env,
                                    final ExecutionObserver observer) {
+        return load(code, chunkName, env, observer, false);
+    }
+
+    // Igual que load, pero con strictSyntax el primer error de sintaxis lanza LuaSyntaxError
+    // (línea y mensaje en español) en vez de imprimirse en stderr y seguir con lo recuperado.
+    public static LuaFunction load(String code, final String chunkName, final LuaTable env,
+                                   final ExecutionObserver observer, boolean strictSyntax) {
         LuaLexer lexer = new LuaLexer(CharStreams.fromString(code));
         LuaParser parser = new LuaParser(new CommonTokenStream(lexer));
+        if (strictSyntax) {
+            lexer.removeErrorListeners();
+            lexer.addErrorListener(new SyntaxErrorListener());
+            parser.removeErrorListeners();
+            parser.addErrorListener(new SyntaxErrorListener());
+        }
         final LuaParser.Start_Context tree = parser.start_();
 
         return new LuaFunction() {
