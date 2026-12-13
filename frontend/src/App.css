@@ -6,7 +6,7 @@ body { margin: 0; font-family: system-ui, sans-serif; }
 .controls button { padding: 0.25rem 0.7rem; cursor: pointer; }
 .controls button:disabled { cursor: default; }
 .step-indicator { margin-left: 0.6rem; color: #555; font-variant-numeric: tabular-nums; }
-.app-main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; gap: 1rem; padding: 1rem; }
+.app-main { flex: 1; display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr auto; gap: 1rem; padding: 1rem; }
 .zone { border: 1px solid #ccc; border-radius: 4px; padding: 0.5rem 1rem; }
 .zone h2 { font-size: 1rem; margin: 0 0 0.5rem; }
 .zone-console { grid-column: 1 / -1; min-height: 6rem; }
@@ -37,3 +37,9 @@ body { margin: 0; font-family: system-ui, sans-serif; }
 .frame { border: 1px solid #ddd; border-radius: 4px; padding: 0.4rem 0.6rem; }
 .frame.current { border-color: #2f6fdb; background: #f1f6ff; }
 .frame .returns { margin: 0.3rem 0 0; font-family: ui-monospace, monospace; font-weight: 600; color: #1a7f37; }
+.heap { display: flex; flex-direction: column; gap: 0.8rem; }
+.card { border: 1px solid #ddd; border-radius: 4px; padding: 0.4rem 0.6rem; }
+.card.highlighted { border-color: #e0a800; background: #fff8dc; box-shadow: 0 0 0 2px #f5d76e; }
+.card-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.2rem; }
+.card .empty { margin: 0; color: #999; font-style: italic; }
+.value-table { cursor: pointer; }
