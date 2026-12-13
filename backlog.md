@@ -337,14 +337,14 @@ valores que retorna cada llamada.
 Objetivo: las tablas se ven como objetos separados, y dos variables que apuntan
 a la misma tabla muestran la misma referencia.
 
-### Tarea 4.1: Heap en el backend
+### Tarea 4.1 ✅: Heap en el backend
 
-- [ ] Asignar a cada tabla alcanzable desde una variable visible un id estable
+- [x] Asignar a cada tabla alcanzable desde una variable visible un id estable
   la primera vez que se ve, en un mapa por identidad.
-- [ ] El paso incluye `heap`, con las tablas alcanzables (también las anidadas)
+- [x] El paso incluye `heap`, con las tablas alcanzables (también las anidadas)
   y sus entradas. La parte array va primero y en orden, y el resto después en
   orden de inserción. Las tablas que ya no son alcanzables no aparecen.
-- [ ] Las referencias circulares no rompen la serialización.
+- [x] Las referencias circulares no rompen la serialización.
 - **Pruebas:**
   - `local a = {}; local b = a` hace que ambas variables tengan el mismo `ref`.
   - Después de `table.insert(a, 5)`, el heap muestra `[1] = 5`.

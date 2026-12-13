@@ -52,6 +52,7 @@ public final class TraceRecorder implements ExecutionObserver {
 
     // Cada tabla recibe un id estable (1, 2, 3...) la primera vez que aparece.
     private final IdentityHashMap<LuaTable, Integer> tableIds = new IdentityHashMap<LuaTable, Integer>();
+    private final Map<Integer, LuaTable> tablesById = new HashMap<Integer, LuaTable>();
 
     /** Un frame en curso: su nombre, la última línea en que estuvo y el scope de esa línea. */
     private static final class ActiveFrame {
@@ -149,9 +150,42 @@ public final class TraceRecorder implements ExecutionObserver {
             boolean exiting = returnValues != null && i == frames.size() - 1;
             stack.add(new Frame(f.name, f.line, locals, exiting ? returnValues : null));
         }
-        Map<String, Object> heap = Collections.emptyMap();
-        return new Step(line, event, stack, globals(), heap,
+        List<Variable> globals = globals();
+        return new Step(line, event, stack, globals, heap(stack, globals),
                 Bytes.toText(buffer.toString(StandardCharsets.ISO_8859_1)));
+    }
+
+    /**
+     * Las tablas alcanzables desde las locales de todos los frames, los valores de retorno y las
+     * globales, incluidas las anidadas, ordenadas por id. Se recorre con una cola y un conjunto
+     * de ya vistas, así que las referencias circulares terminan.
+     */
+    private Map<String, HeapTable> heap(List<Frame> stack, List<Variable> globals) {
+        List<Value> roots = new ArrayList<Value>();
+        for (Frame f : stack) {
+            for (Variable v : f.locals()) roots.add(v.value());
+            if (f.returnValues() != null) roots.addAll(f.returnValues());
+        }
+        for (Variable v : globals) roots.add(v.value());
+
+        Map<Integer, HeapTable> byId = new java.util.TreeMap<Integer, HeapTable>();
+        java.util.ArrayDeque<Value> pending = new java.util.ArrayDeque<Value>(roots);
+        while (!pending.isEmpty()) {
+            Value v = pending.poll();
+            if (!"table".equals(v.type()) || byId.containsKey(v.ref())) continue;
+            List<HeapEntry> entries = new ArrayList<HeapEntry>();
+            LuaTable t = tablesById.get(v.ref());
+            for (LuaValue[] kv = t.next(LuaNil.NIL); kv != null; kv = t.next(kv[0])) {
+                HeapEntry e = new HeapEntry(value(kv[0]), value(kv[1]));
+                entries.add(e);
+                pending.add(e.key());
+                pending.add(e.value());
+            }
+            byId.put(v.ref(), new HeapTable(entries));
+        }
+        Map<String, HeapTable> heap = new java.util.LinkedHashMap<String, HeapTable>();
+        for (Map.Entry<Integer, HeapTable> e : byId.entrySet()) heap.put(String.valueOf(e.getKey()), e.getValue());
+        return heap;
     }
 
     private List<Variable> globals() {
@@ -190,6 +224,7 @@ public final class TraceRecorder implements ExecutionObserver {
         if (id == null) {
             id = tableIds.size() + 1;
             tableIds.put(t, id);
+            tablesById.put(id, t);
         }
         return id;
     }

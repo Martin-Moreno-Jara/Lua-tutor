@@ -97,4 +97,17 @@ class TraceControllerTest {
                 .andExpect(jsonPath("$.steps[0].globals").isArray())
                 .andExpect(jsonPath("$.steps[0].stack[0].locals").isArray());
     }
+
+    @Test
+    void elHeapSeSerializaComoObjetoDeTablasConEntradasClaveValor() throws Exception {
+        trace("local t = {}\nt[1] = 10\nt.k = \"v\"\nprint()")
+                .andExpect(jsonPath("$.steps[3].heap.1.type").value("table"))
+                .andExpect(jsonPath("$.steps[3].heap.1.entries.length()").value(2))
+                .andExpect(jsonPath("$.steps[3].heap.1.entries[0].key.type").value("integer"))
+                .andExpect(jsonPath("$.steps[3].heap.1.entries[0].key.value").value(1))
+                .andExpect(jsonPath("$.steps[3].heap.1.entries[0].value.value").value(10))
+                .andExpect(jsonPath("$.steps[3].heap.1.entries[1].key.value").value("k"))
+                .andExpect(jsonPath("$.steps[3].heap.1.entries[1].value.value").value("v"))
+                .andExpect(jsonPath("$.steps[0].heap").isEmpty());
+    }
 }

@@ -11,9 +11,9 @@ import java.util.Map;
  * @param event   "line", "call", "return", "error" o "end"
  * @param stack   frames de abajo (main) hacia arriba (el actual)
  * @param globals globales creadas o cambiadas por el programa, en orden de creación
- * @param heap    tablas alcanzables por id (vacío hasta la tarea 4.1)
+ * @param heap    tablas alcanzables desde alguna variable visible, por id
  * @param stdout  todo lo impreso antes de este paso, acumulado
  */
 public record Step(Integer line, String event, List<Frame> stack, List<Variable> globals,
-                   Map<String, Object> heap, String stdout) {
+                   Map<String, HeapTable> heap, String stdout) {
 }
