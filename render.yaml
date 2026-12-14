@@ -1,0 +1,9 @@
+# Blueprint de Render: un solo servicio web con Docker (ver Dockerfile en la raíz).
+services:
+  - type: web
+    name: lua-tutor
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health

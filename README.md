@@ -45,6 +45,22 @@ npm run dev
 
 Abre <http://localhost:5173>.
 
+## Despliegue en Render (un solo servicio)
+
+El `Dockerfile` de la raíz construye el frontend, lo empaqueta dentro del jar de Spring Boot y
+sirve página y API desde el mismo proceso (sin nginx ni CORS). `render.yaml` describe el servicio.
+
+1. En Render: **New → Blueprint** y elige este repositorio (o **New → Web Service**, entorno Docker,
+   Dockerfile `./Dockerfile`, contexto `.`). Health check: `/api/health`.
+2. Espera el build (varios minutos) y abre la URL pública `https://<nombre>.onrender.com`.
+
+En el plan gratuito el servicio se duerme tras ~15 min sin tráfico y tarda cerca de un minuto en
+despertar: ábrelo y ejecuta un ejemplo antes de la demo. Para probar la imagen en local:
+
+```bash
+docker build -t lua-tutor . && docker run --rm -p 8080:8080 lua-tutor
+```
+
 ## Pruebas
 
 ```bash
