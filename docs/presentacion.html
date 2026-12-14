@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lua Tutor</title>
+
+    <!-- Fuentes: Space Grotesk (títulos, números, etiquetas), Inter (texto) y JetBrains Mono (código) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===========================================
+           TEMA (Blue Professional)
+           Crema + un solo azul cobalto como acento. Cambia aquí los colores de todo el deck.
+           =========================================== */
+        :root {
+            --bg: #fdfae7;
+            --primary: #1e2bfa;
+            --text: #111111;
+            --muted: #6b6b6b;
+            --light: #9a9a9a;
+            --accent-light: rgba(30, 43, 250, 0.08);
+            --accent-medium: rgba(30, 43, 250, 0.15);
+            --border: rgba(30, 43, 250, 0.2);
+            --card-bg: rgba(30, 43, 250, 0.04);
+            --negative: #dc2626;
+            --positive: #059669;
+
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+
+            --stage-bg: #e9e6d2;
+            --slide-bg: var(--bg);
+
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ===========================================
+           FIXED 16:9 STAGE: MANDATORY BASE STYLES
+           (viewport-base.css completo)
+           =========================================== */
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        .deck-viewport {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        .deck-stage {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            transform-origin: 0 0;
+            background: var(--slide-bg, #fff);
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            display: block;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            background: var(--slide-bg, #fff);
+        }
+
+        .slide.active,
+        .slide.visible {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 1;
+        }
+
+        img,
+        video,
+        canvas,
+        svg {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .deck-controls {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            z-index: 1000;
+        }
+
+        @media print {
+            html,
+            body {
+                width: 1920px;
+                height: auto;
+                overflow: visible;
+                background: #fff;
+            }
+
+            .deck-viewport {
+                position: static;
+                overflow: visible;
+                background: #fff;
+            }
+
+            .deck-stage {
+                position: static;
+                width: auto;
+                height: auto;
+                transform: none !important;
+                background: none;
+            }
+
+            .slide {
+                position: relative;
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                pointer-events: auto !important;
+                width: 1920px;
+                height: 1080px;
+                break-after: page;
+                page-break-after: always;
+            }
+
+            .slide:last-child {
+                break-after: auto;
+                page-break-after: auto;
+            }
+
+            .deck-controls {
+                display: none !important;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+        }
+
+        /* ===========================================
+           TRANSICIÓN ENTRE DIAPOSITIVAS
+           Fundido + 40px de desplazamiento lateral (receta de Blue Professional)
+           =========================================== */
+        .slide {
+            padding: 96px 120px 140px;
+            font-family: var(--font-body);
+            color: var(--text);
+            transform: translateX(40px);
+            transition: opacity 0.5s ease, transform 0.5s ease, visibility 0.5s;
+        }
+        .slide.active { transform: translateX(0); }
+        .slide.prev { transform: translateX(-40px); }
+
+        /* Diapositivas de contenido: el bloque visual se centra en el espacio libre bajo el título */
+        .slide:has(> .slide-header) { display: flex; flex-direction: column; }
+        .slide:has(> .slide-header) > h2 { margin-bottom: auto; }
+        .slide:has(> .slide-header) > :last-child { margin-bottom: auto; }
+
+        /* ===========================================
+           ANIMACIÓN DE ENTRADA
+           .reveal aparece cuando la diapositiva es visible; --d da el retardo escalonado
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.7s var(--ease-out-expo), transform 0.7s var(--ease-out-expo);
+            transition-delay: calc(var(--d, 0) * 0.1s + 0.15s);
+        }
+        .slide.visible .reveal { opacity: 1; transform: translateY(0); }
+
+        /* ===========================================
+           TIPOGRAFÍA Y PIEZAS COMUNES
+           =========================================== */
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 34px;
+        }
+        .eyebrow {
+            font: 600 22px/1.1 var(--font-display);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--primary);
+        }
+        .tag {
+            font: 500 19px/1 var(--font-display);
+            color: var(--primary);
+            background: var(--accent-light);
+            padding: 11px 24px;
+            border-radius: 100px;
+        }
+        h1, h2, h3 {
+            font-family: var(--font-display);
+            letter-spacing: -0.02em;
+            color: var(--text);
+        }
+        h2 {
+            font-size: 74px;
+            font-weight: 600;
+            line-height: 1.06;
+            max-width: 1500px;
+        }
+        h3 {
+            font-size: 32px;
+            font-weight: 500;
+            line-height: 1.2;
+        }
+        .lead {
+            font-size: 30px;
+            line-height: 1.5;
+            color: var(--muted);
+        }
+        .blue { color: var(--primary); }
+        .card {
+            background: var(--card-bg);
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+        }
+        .accent-line {
+            width: 80px;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--primary);
+        }
+        .dots {
+            display: grid;
+            grid-template-columns: repeat(3, 9px);
+            gap: 16px;
+            opacity: 0.3;
+        }
+        .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--primary); }
+
+        /* Bloque de código reutilizable (cover, motivación, errores) */
+        .code {
+            font: 400 27px/50px var(--font-code);
+            font-variant-ligatures: none;
+            color: var(--text);
+            position: relative;
+        }
+        .code .ln {
+            display: inline-block;
+            width: 44px;
+            color: var(--light);
+            text-align: right;
+            margin-right: 26px;
+        }
+        .code .kw { color: var(--primary); font-weight: 600; }
+        .code .str { color: #6b5d1e; }
+        .code .num { color: #0f7a5c; }
+        .code .row { position: relative; z-index: 1; white-space: pre; }
+
+        /* ===========================================
+           CHROME PERSISTENTE (dentro del escenario)
+           Contador abajo a la izquierda, flechas abajo a la derecha, barra de progreso
+           =========================================== */
+        .chrome-counter {
+            position: absolute;
+            left: 120px;
+            bottom: 50px;
+            z-index: 20;
+            font: 500 20px/1 var(--font-display);
+            letter-spacing: 0.05em;
+            color: var(--muted);
+        }
+        .chrome-title {
+            position: absolute;
+            left: 50%;
+            bottom: 50px;
+            transform: translateX(-50%);
+            z-index: 20;
+            font: 400 18px/1 var(--font-display);
+            letter-spacing: 0.05em;
+            color: var(--light);
+        }
+        .chrome-nav {
+            position: absolute;
+            right: 120px;
+            bottom: 34px;
+            z-index: 20;
+            display: flex;
+            gap: 14px;
+        }
+        .nav-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 1.5px solid var(--border);
+            background: var(--bg);
+            color: var(--primary);
+            font: 600 24px/1 var(--font-display);
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s, opacity 0.2s;
+        }
+        .nav-btn:hover:not(:disabled) { background: var(--primary); color: var(--bg); }
+        .nav-btn:disabled { opacity: 0.3; cursor: default; }
+        .chrome-progress {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: 6px;
+            z-index: 20;
+            background: var(--primary);
+            transition: width 0.4s ease;
+        }
+
+        /* ===========================================
+           1 · PORTADA
+           Panel diagonal a la derecha con un fragmento de código "ejecutándose"
+           =========================================== */
+        .cover-deco {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 900px;
+            height: 1080px;
+            background: var(--accent-light);
+            clip-path: polygon(26% 0, 100% 0, 100% 100%, 0% 100%);
+        }
+        .cover-left {
+            position: absolute;
+            left: 120px;
+            top: 170px;
+            width: 900px;
+        }
+        .cover-left .eyebrow { margin: 34px 0 26px; }
+        .cover-left h1 {
+            font-size: 168px;
+            font-weight: 700;
+            line-height: 0.95;
+        }
+        .cover-sub {
+            margin-top: 30px;
+            font: 500 40px/1.3 var(--font-display);
+            letter-spacing: -0.01em;
+            color: var(--text);
+            max-width: 760px;
+        }
+        .authors {
+            margin-top: 64px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font: 500 28px/1.2 var(--font-display);
+        }
+        .authors span { display: flex; align-items: center; gap: 16px; }
+        .authors span::before {
+            content: "";
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--primary);
+        }
+        .cover-meta {
+            margin-top: 40px;
+            font: 400 20px/1.4 var(--font-display);
+            letter-spacing: 0.05em;
+            color: var(--light);
+        }
+        .cover-dots { position: absolute; left: 1010px; top: 150px; }
+
+        /* Tarjeta de código animada: la franja azul recorre las líneas como el visualizador */
+        .run-card {
+            position: absolute;
+            right: 120px;
+            top: 210px;
+            width: 700px;
+            padding: 30px 34px 34px;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+        }
+        .run-card .card-top {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            font: 600 17px/1 var(--font-display);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--primary);
+        }
+        .run-card .card-top span:last-child { color: var(--light); }
+        .run-card .code { font-size: 25px; line-height: 48px; }
+        .line-hl {
+            position: absolute;
+            left: -14px;
+            right: -14px;
+            top: 0;
+            height: 48px;
+            border-radius: 8px;
+            background: var(--accent-medium);
+            border-left: 5px solid var(--primary);
+        }
+        .slide.visible .line-hl { animation: walk 9.6s ease-in-out infinite; }
+        /* Pasos reales de fact(4): líneas 2, 9, 2, 3, 6, 2, 3, 6 → filas 0, 7, 0, 1, 4, 0, 1, 4 */
+        @keyframes walk {
+            0%, 10%   { top: 0; }
+            12.5%, 23% { top: 336px; }
+            25%, 35%  { top: 0; }
+            37.5%, 48% { top: 48px; }
+            50%, 60%  { top: 192px; }
+            62.5%, 73% { top: 0; }
+            75%, 85%  { top: 48px; }
+            87.5%, 98% { top: 192px; }
+            100%      { top: 0; }
+        }
+        .mini-stack {
+            display: flex;
+            gap: 12px;
+            margin-top: 22px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            align-items: center;
+        }
+        .mini-stack .lbl {
+            font: 600 15px/1 var(--font-display);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--light);
+            margin-right: 6px;
+        }
+        .frame-chip {
+            font: 500 20px/1 var(--font-code);
+            padding: 10px 16px;
+            border-radius: 10px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+        }
+        .slide.visible .frame-chip.f4 { animation: f4 9.6s ease-in-out infinite; }
+        .slide.visible .frame-chip.f3 { animation: f3 9.6s ease-in-out infinite; }
+        @keyframes f4 { 0%, 24% { opacity: 0; transform: translateY(8px); } 25%, 98% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+        @keyframes f3 { 0%, 61% { opacity: 0; transform: translateY(8px); } 62.5%, 98% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+        /* ===========================================
+           2 · MOTIVACIÓN
+           Programa corto a la izquierda, preguntas a la derecha
+           =========================================== */
+        .split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            margin-top: 56px;
+        }
+        .puzzle {
+            padding: 40px 44px;
+        }
+        .console {
+            margin-top: 26px;
+            padding: 18px 24px;
+            border-radius: 12px;
+            background: var(--text);
+            color: var(--bg);
+            font: 400 26px/1.3 var(--font-code);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .console .q {
+            font: 700 30px/1 var(--font-display);
+            color: #9aa1ff;
+        }
+        .questions { display: flex; flex-direction: column; gap: 22px; }
+        .question {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            padding: 28px 34px;
+        }
+        .question .mark {
+            flex: none;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: var(--bg);
+            display: grid;
+            place-items: center;
+            font: 700 34px/1 var(--font-display);
+        }
+        .question p {
+            font: 500 31px/1.3 var(--font-display);
+            letter-spacing: -0.01em;
+        }
+
+        /* ===========================================
+           3 · ANTECEDENTES
+           Python Tutor y sus lenguajes → Lua con signo de pregunta
+           =========================================== */
+        .lineage {
+            display: grid;
+            grid-template-columns: 1fr 120px 420px;
+            align-items: center;
+            margin-top: 70px;
+        }
+        .pt-card { padding: 46px 50px; }
+        .pt-card h3 { font-size: 44px; font-weight: 600; }
+        .pt-card .url {
+            margin-top: 8px;
+            font: 400 22px/1 var(--font-display);
+            color: var(--light);
+            letter-spacing: 0.04em;
+        }
+        .langs { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 36px; }
+        .lang {
+            font: 500 26px/1 var(--font-display);
+            padding: 16px 26px;
+            border-radius: 100px;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .lang b { color: var(--positive); font-weight: 600; }
+        .arrow-r {
+            justify-self: center;
+            font: 500 64px/1 var(--font-display);
+            color: var(--primary);
+        }
+        .lua-card {
+            height: 100%;
+            min-height: 300px;
+            border: 3px dashed var(--primary);
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            background: var(--accent-light);
+        }
+        .lua-card .big {
+            font: 700 120px/1 var(--font-display);
+            color: var(--primary);
+        }
+        .lua-card .name { font: 600 40px/1 var(--font-display); }
+        .note {
+            margin-top: 44px;
+            font: 400 28px/1.4 var(--font-body);
+            color: var(--muted);
+        }
+
+        /* ===========================================
+           4 · OBJETIVO (diapositiva tipo cita, centrada)
+           =========================================== */
+        .centered {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            height: 100%;
+        }
+        .rings {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            border-radius: 50%;
+            border: 1.5px solid var(--border);
+            transform: translate(-50%, -50%);
+            opacity: 0.5;
+        }
+        .quote-mark {
+            font: 700 220px/1 var(--font-display);
+            color: rgba(30, 43, 250, 0.15);
+            height: 120px;
+            margin-top: 30px;
+            overflow: hidden;
+        }
+        .quote {
+            font: 500 70px/1.2 var(--font-display);
+            letter-spacing: -0.02em;
+            max-width: 1360px;
+        }
+        .chips { display: flex; gap: 22px; margin-top: 64px; }
+        .chip {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 18px 30px 18px 18px;
+            border-radius: 100px;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            font: 500 30px/1 var(--font-display);
+        }
+        .chip .ico {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: var(--accent-light);
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            font: 600 22px/1 var(--font-code);
+        }
+
+        /* ===========================================
+           5 · PROPUESTA: maqueta de la aplicación
+           =========================================== */
+        .app {
+            margin-top: 40px;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .app-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 24px;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            font: 600 17px/1 var(--font-display);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--primary);
+        }
+        .app-bar i { width: 12px; height: 12px; border-radius: 50%; background: var(--border); }
+        .app-bar span { margin-left: 14px; }
+        .app-body {
+            display: grid;
+            grid-template-columns: 1.25fr 0.85fr 0.9fr;
+        }
+        .pane { padding: 22px 28px; }
+        .pane + .pane { border-left: 1px solid var(--border); }
+        .pane-title {
+            font: 600 16px/1 var(--font-display);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--light);
+            margin-bottom: 14px;
+        }
+        .app .code { font-size: 20px; line-height: 35px; }
+        .app .code .ln { width: 30px; margin-right: 18px; }
+        .app .line-hl { height: 35px; top: 140px; left: -12px; right: -12px; }
+        .slide.visible .app .line-hl { animation: none; }
+        .frame {
+            border: 1.5px solid var(--primary);
+            border-radius: 12px;
+            padding: 14px 18px;
+            background: var(--card-bg);
+        }
+        .frame .fname {
+            font: 600 20px/1 var(--font-display);
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .frame .fname small { font-weight: 400; color: var(--light); font-size: 17px; }
+        .var {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font: 400 20px/1 var(--font-code);
+            padding: 9px 10px;
+            border-radius: 8px;
+        }
+        .var.changed { background: var(--accent-medium); }
+        .ref {
+            font: 500 17px/1 var(--font-display);
+            color: var(--primary);
+            background: var(--accent-light);
+            padding: 6px 12px;
+            border-radius: 100px;
+        }
+        .heap-card {
+            border: 1.5px solid var(--primary);
+            border-radius: 12px;
+            padding: 14px 16px;
+            background: var(--card-bg);
+        }
+        .heap-card .fname { font: 600 20px/1 var(--font-display); margin-bottom: 14px; }
+        .cells { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+        .cell {
+            text-align: center;
+            border-radius: 8px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 8px 0 10px;
+        }
+        .cell small { display: block; font: 400 14px/1 var(--font-display); color: var(--light); }
+        .cell b { display: block; margin-top: 6px; font: 600 24px/1 var(--font-code); }
+        .heap-note {
+            margin-top: 18px;
+            font: 400 19px/1.4 var(--font-body);
+            color: var(--muted);
+        }
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+        }
+        .btn {
+            font: 600 18px/1 var(--font-display);
+            padding: 12px 20px;
+            border-radius: 100px;
+            border: 1.5px solid var(--border);
+            color: var(--primary);
+            background: var(--bg);
+        }
+        .btn.solid { background: var(--primary); color: var(--bg); border-color: var(--primary); }
+        .slider {
+            flex: 1;
+            height: 8px;
+            border-radius: 4px;
+            background: var(--accent-light);
+            position: relative;
+            margin: 0 10px;
+        }
+        .slider::before {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 0;
+            border-radius: 4px;
+            background: var(--primary);
+            transition: width 1.4s var(--ease-out-expo) 0.6s;
+        }
+        .slide.visible .slider::before { width: 58%; }
+        .slider::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 4px solid var(--bg);
+            box-shadow: 0 0 0 1.5px var(--primary);
+            transform: translate(-50%, -50%);
+            transition: left 1.4s var(--ease-out-expo) 0.6s;
+        }
+        .slide.visible .slider::after { left: 58%; }
+        .step-count { font: 600 20px/1 var(--font-display); color: var(--primary); }
+
+        /* ===========================================
+           6 · ERRORES
+           =========================================== */
+        .two {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 52px;
+        }
+        .err-card { padding: 38px 42px; }
+        .when {
+            font: 600 20px/1 var(--font-display);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--primary);
+        }
+        .err-card h3 { margin: 14px 0 28px; font-size: 40px; font-weight: 600; }
+        .banner {
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+            padding: 22px 24px;
+            border-radius: 12px;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-left: 6px solid var(--negative);
+        }
+        .banner .x {
+            flex: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--negative);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font: 700 22px/1 var(--font-display);
+        }
+        .banner b { display: block; font: 600 24px/1.2 var(--font-display); }
+        .banner span { display: block; margin-top: 6px; font: 400 22px/1.4 var(--font-code); color: var(--muted); }
+        .err-card .code { font-size: 23px; line-height: 44px; }
+        .err-card .code .ln { width: 30px; margin-right: 18px; }
+        .row.bad {
+            background: rgba(220, 38, 38, 0.1);
+            border-left: 5px solid var(--negative);
+            border-radius: 6px;
+            margin-left: -14px;
+            padding-left: 9px;
+        }
+        .err-out {
+            margin-top: 16px;
+            padding: 16px 22px;
+            border-radius: 12px;
+            background: var(--text);
+            color: var(--bg);
+            font: 400 21px/1.5 var(--font-code);
+        }
+        .err-out .e { color: #ff8a8a; }
+        .err-foot {
+            margin-top: 24px;
+            font: 500 26px/1.3 var(--font-display);
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+        .err-foot::before { content: "→"; color: var(--primary); font-weight: 700; }
+
+        /* ===========================================
+           7 · IMPLEMENTACIÓN: tubería de 5 etapas
+           =========================================== */
+        .pipeline {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 44px;
+            margin-top: 66px;
+            position: relative;
+        }
+        .stage-card {
+            padding: 30px 28px 32px;
+            position: relative;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+        }
+        .stage-card + .stage-card::before {
+            content: "";
+            position: absolute;
+            left: -46px;
+            top: 58px;
+            width: 0;
+            height: 3px;
+            background: var(--primary);
+            transition: width 0.5s ease;
+            transition-delay: calc(var(--d, 0) * 0.1s + 0.5s);
+        }
+        .slide.visible .stage-card + .stage-card::before { width: 46px; }
+        .stage-card + .stage-card::after {
+            content: "";
+            position: absolute;
+            left: -12px;
+            top: 52px;
+            border: 7.5px solid transparent;
+            border-left: 11px solid var(--primary);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            transition-delay: calc(var(--d, 0) * 0.1s + 0.9s);
+        }
+        .slide.visible .stage-card + .stage-card::after { opacity: 1; }
+        .circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: var(--bg);
+            display: grid;
+            place-items: center;
+            font: 700 24px/1 var(--font-display);
+        }
+        .stage-card h3 { margin-top: 26px; font-size: 34px; font-weight: 600; }
+        .stage-card p {
+            margin-top: 12px;
+            font: 400 22px/1.45 var(--font-body);
+            color: var(--muted);
+            flex: 1;
+        }
+        .side {
+            align-self: flex-start;
+            margin-top: 18px;
+            font: 500 17px/1 var(--font-display);
+            padding: 8px 16px;
+            border-radius: 100px;
+        }
+        .side.fe { background: var(--accent-light); color: var(--primary); }
+        .side.be { background: var(--primary); color: var(--bg); }
+        .facts { display: flex; gap: 24px; margin-top: 46px; }
+        .fact {
+            flex: 1;
+            padding: 22px 28px;
+            border-radius: 14px;
+            background: var(--accent-light);
+            border-left: 6px solid var(--primary);
+            font: 500 25px/1.35 var(--font-display);
+        }
+        .fact code { font: 600 22px/1 var(--font-code); color: var(--primary); }
+
+        /* ===========================================
+           8 · LA TRAZA: tira de pasos de fact(4)
+           =========================================== */
+        .film {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 18px;
+            margin-top: 64px;
+            align-items: end;
+        }
+        .shot {
+            padding: 18px 16px 16px;
+            border-radius: 14px;
+            background: var(--card-bg);
+            border: 1.5px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .shot.now {
+            border: 2.5px solid var(--primary);
+            background: var(--accent-light);
+            transform: translateY(-14px);
+        }
+        .shot .n { font: 700 30px/1 var(--font-display); color: var(--primary); }
+        .shot .meta {
+            font: 500 17px/1.2 var(--font-display);
+            color: var(--muted);
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+        .shot .meta em { font-style: normal; color: var(--primary); }
+        .fr {
+            font: 500 16px/1 var(--font-code);
+            padding: 9px 8px;
+            border-radius: 7px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+        }
+        .fr.top { background: var(--primary); color: var(--bg); border-color: var(--primary); }
+        .scrub {
+            position: relative;
+            margin-top: 40px;
+            height: 8px;
+            border-radius: 4px;
+            background: var(--accent-light);
+        }
+        .scrub .fill {
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 81.25%;
+            background: var(--primary);
+            border-radius: 4px;
+        }
+        .scrub .knob {
+            position: absolute;
+            left: 81.25%;
+            top: 50%;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 5px solid var(--bg);
+            box-shadow: 0 0 0 1.5px var(--primary);
+            transform: translate(-50%, -50%);
+        }
+        .trace-notes { display: flex; gap: 70px; margin-top: 44px; }
+        .trace-notes div {
+            font: 500 28px/1.35 var(--font-display);
+            display: flex;
+            gap: 18px;
+            align-items: baseline;
+        }
+        .trace-notes b {
+            font: 700 28px/1 var(--font-display);
+            color: var(--primary);
+        }
+
+        /* ===========================================
+           9 · DEMO: tres ejemplos
+           =========================================== */
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 36px;
+            margin-top: 60px;
+        }
+        .demo-card {
+            padding: 40px 40px 36px;
+            min-height: 440px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+        .demo-card .idx {
+            font: 700 26px/1 var(--font-display);
+            color: var(--primary);
+            letter-spacing: 0.05em;
+        }
+        .demo-card h3 { margin-top: 22px; font-size: 42px; font-weight: 600; }
+        .demo-card p {
+            margin-top: 16px;
+            font: 400 26px/1.45 var(--font-body);
+            color: var(--muted);
+            flex: 1;
+        }
+        .demo-card .steps {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+        .demo-card .steps b { font: 700 64px/1 var(--font-display); color: var(--primary); }
+        .demo-card .steps span { font: 500 24px/1 var(--font-display); color: var(--muted); }
+        .demo-card .glyph {
+            position: absolute;
+            right: 30px;
+            top: 26px;
+            font: 600 30px/1 var(--font-code);
+            color: var(--primary);
+            opacity: 0.35;
+        }
+
+        /* ===========================================
+           10 · PRUEBAS
+           =========================================== */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 28px;
+            margin-top: 56px;
+        }
+        .stat { padding: 34px 34px 30px; }
+        .stat b {
+            display: block;
+            font: 700 84px/1 var(--font-display);
+            color: var(--primary);
+            letter-spacing: -0.02em;
+        }
+        .stat span {
+            display: block;
+            margin-top: 16px;
+            font: 500 26px/1.3 var(--font-body);
+        }
+        .stat small {
+            display: block;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            font: 400 20px/1.4 var(--font-body);
+            color: var(--light);
+        }
+        .scenarios { margin-top: 54px; }
+        .scenarios .when { margin-bottom: 22px; }
+        .scen { display: flex; flex-wrap: wrap; gap: 16px; }
+        .scen span {
+            font: 500 23px/1 var(--font-display);
+            padding: 15px 22px;
+            border-radius: 100px;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+        }
+        .scen span::before { content: "✓  "; color: var(--positive); font-weight: 700; }
+
+        /* ===========================================
+           11 · CONCLUSIONES
+           =========================================== */
+        .concl {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            margin-top: 56px;
+        }
+        .highlight {
+            padding: 40px 44px;
+            border-radius: 16px;
+            background: var(--accent-light);
+            border-left: 8px solid var(--primary);
+        }
+        .highlight p { font: 500 40px/1.3 var(--font-display); letter-spacing: -0.01em; }
+        .highlight .cite {
+            margin-top: 26px;
+            font: 500 20px/1.4 var(--font-display);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        .limit {
+            margin-top: 28px;
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+            font: 400 26px/1.3 var(--font-body);
+            color: var(--muted);
+        }
+        .limit s {
+            text-decoration: line-through;
+            text-decoration-color: var(--negative);
+            text-decoration-thickness: 3px;
+            font: 500 24px/1 var(--font-code);
+            color: var(--text);
+            padding: 10px 16px;
+            border-radius: 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+        }
+        .future .when { margin-bottom: 26px; }
+        .future-item {
+            display: flex;
+            align-items: center;
+            gap: 26px;
+            padding: 18px 0;
+            border-bottom: 1px solid var(--border);
+            font: 500 31px/1.25 var(--font-display);
+        }
+        .future-item .circle { flex: none; width: 54px; height: 54px; font-size: 22px; }
+        .future-item:nth-child(3) .circle { opacity: 0.85; }
+        .future-item:nth-child(4) .circle { opacity: 0.7; }
+        .future-item:nth-child(5) .circle { opacity: 0.55; }
+
+        /* ===========================================
+           12 · REFERENCIAS
+           =========================================== */
+        .refs { margin-top: 56px; display: flex; flex-direction: column; }
+        .refs li {
+            list-style: none;
+            display: grid;
+            grid-template-columns: 90px 1fr;
+            padding: 26px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .refs li:first-child { border-top: 1px solid var(--border); }
+        .refs .k { font: 600 28px/1.3 var(--font-display); color: var(--primary); }
+        .refs .t { font: 500 30px/1.35 var(--font-display); letter-spacing: -0.01em; }
+        .refs .s { margin-top: 6px; font: 400 23px/1.4 var(--font-body); color: var(--muted); }
+
+        /* ===========================================
+           13 · CIERRE
+           =========================================== */
+        .closing h1 { font-size: 150px; font-weight: 700; line-height: 1; }
+        .cta {
+            margin-top: 44px;
+            font: 600 32px/1 var(--font-display);
+            color: var(--bg);
+            background: var(--primary);
+            padding: 24px 56px;
+            border-radius: 100px;
+        }
+        .closing .who {
+            margin-top: 60px;
+            font: 400 22px/1.5 var(--font-display);
+            letter-spacing: 0.05em;
+            color: var(--muted);
+        }
+
+        /* ===========================================
+           IMPRESIÓN / PDF
+           Una diapositiva de 1920×1080 por página, con todo ya visible (sin animaciones)
+           y sin la interfaz de navegación.
+           =========================================== */
+        @page { size: 1920px 1080px; margin: 0; }
+        @media print {
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .slide { transform: none !important; }
+            .slide:has(> .slide-header) { display: flex !important; flex-direction: column; }
+            .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+            .slider::before { width: 58% !important; transition: none !important; }
+            .slider::after { left: 58% !important; transition: none !important; }
+            .stage-card + .stage-card::before { width: 46px !important; transition: none !important; }
+            .stage-card + .stage-card::after { opacity: 1 !important; transition: none !important; }
+            .chrome-counter, .chrome-title, .chrome-nav, .chrome-progress,
+            .edit-hotzone, .edit-toggle { display: none !important; }
+        }
+
+        /* ===========================================
+           EDICIÓN EN LÍNEA (tecla E o esquina superior izquierda; Ctrl+S guarda)
+           =========================================== */
+        .edit-hotzone {
+            position: fixed; top: 0; left: 0;
+            width: 80px; height: 80px;
+            z-index: 10000;
+            cursor: pointer;
+        }
+        .edit-toggle {
+            position: fixed; top: 16px; left: 16px;
+            z-index: 10001;
+            padding: 10px 16px;
+            border-radius: 100px;
+            border: 1.5px solid var(--border);
+            background: var(--bg);
+            color: var(--primary);
+            font: 600 14px/1 'Space Grotesk', sans-serif;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .edit-toggle.show,
+        .edit-toggle.active { opacity: 1; pointer-events: auto; }
+        .edit-toggle.active { background: var(--primary); color: var(--bg); }
+        [contenteditable="true"] { outline: 2px dashed var(--border); outline-offset: 4px; }
+    </style>
+</head>
+<body>
+    <div class="edit-hotzone" aria-hidden="true"></div>
+    <button class="edit-toggle" id="editToggle" title="Modo edición (E)">Editar texto</button>
+
+    <div class="deck-viewport">
+        <main class="deck-stage" id="deckStage">
+
+            <!-- =====================================================
+                 1 · TÍTULO Y AUTORES (0:00 – 0:10)
+                 Guion: "Buenos días, somos el grupo de Lua Tutor, el proyecto final de la asignatura."
+                 ===================================================== -->
+            <section class="slide active" data-title="Título">
+                <div class="cover-deco"></div>
+                <div class="dots cover-dots reveal" style="--d:6"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+                <div class="cover-left">
+                    <div class="accent-line reveal"></div>
+                    <div class="eyebrow reveal" style="--d:1">Proyecto final</div>
+                    <h1 class="reveal" style="--d:2">Lua Tutor</h1>
+                    <p class="cover-sub reveal" style="--d:3">Visualizador paso a paso de programas en Lua</p>
+                    <div class="authors reveal" style="--d:4">
+                        <span>Martin Moreno Jara</span>
+                        <span>Camilo Londoño Moreno</span>
+                        <span>Juan David Ardila Diaz</span>
+                    </div>
+                    <p class="cover-meta reveal" style="--d:5">Universidad Nacional de Colombia · Diciembre 2026</p>
+                </div>
+
+                <div class="run-card reveal" style="--d:4">
+                    <div class="card-top"><span>factorial.lua</span><span>ejecutando</span></div>
+                    <div class="code">
+                        <div class="line-hl"></div>
+                        <div class="row"><span class="ln">2</span><span class="kw">function</span> fact(n)</div>
+                        <div class="row"><span class="ln">3</span>  <span class="kw">if</span> n &lt;= <span class="num">1</span> <span class="kw">then</span></div>
+                        <div class="row"><span class="ln">4</span>    <span class="kw">return</span> <span class="num">1</span></div>
+                        <div class="row"><span class="ln">5</span>  <span class="kw">end</span></div>
+                        <div class="row"><span class="ln">6</span>  <span class="kw">return</span> n * fact(n - <span class="num">1</span>)</div>
+                        <div class="row"><span class="ln">7</span><span class="kw">end</span></div>
+                        <div class="row"><span class="ln">8</span></div>
+                        <div class="row"><span class="ln">9</span>print(fact(<span class="num">4</span>))</div>
+                    </div>
+                    <div class="mini-stack">
+                        <span class="lbl">Pila</span>
+                        <span class="frame-chip">main</span>
+                        <span class="frame-chip f4">fact n=4</span>
+                        <span class="frame-chip f3">fact n=3</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 2 · INTRODUCCIÓN · MOTIVACIÓN (0:10 – 0:25)
+                 Guion: "Todos conocemos Lua por los entregables. Más de una vez nos habría servido ver qué
+                 pasaba por dentro: qué valía una variable, cuántas veces se llamó una función, qué tabla
+                 compartían dos variables."
+                 ===================================================== -->
+            <section class="slide" data-title="Motivación">
+                <div class="slide-header reveal">
+                    <span class="eyebrow">Introducción</span>
+                    <span class="tag">Motivación</span>
+                </div>
+                <h2 class="reveal" style="--d:1">La ejecución de un programa <span class="blue">no se ve</span></h2>
+
+                <div class="split">
+                    <div class="card puzzle reveal" style="--d:2">
+                        <div class="code">
+                            <div class="row"><span class="ln">1</span><span class="kw">local</span> a = {<span class="num">3</span>, <span class="num">1</span>}</div>
+                            <div class="row"><span class="ln">2</span><span class="kw">local</span> b = a</div>
+                            <div class="row"><span class="ln">3</span>b[<span class="num">1</span>] = <span class="num">9</span></div>
+                            <div class="row"><span class="ln">4</span>print(a[<span class="num">1</span>])</div>
+                        </div>
+                        <div class="console"><span>&gt; 9</span><span class="q">¿por qué?</span></div>
+                    </div>
+
+                    <div class="questions">
+                        <div class="card question reveal" style="--d:3"><span class="mark">?</span><p>¿Qué vale cada variable en esta línea?</p></div>
+                        <div class="card question reveal" style="--d:4"><span class="mark">?</span><p>¿Cuántas veces se llamó la función?</p></div>
+                        <div class="card question reveal" style="--d:5"><span class="mark">?</span><p>¿Qué tabla comparten dos variables?</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 3 · INTRODUCCIÓN · ANTECEDENTES (0:25 – 0:32)
+                 Guion: "Esto ya existe para otros lenguajes: Python Tutor es el referente. Para Lua no
+                 conocemos una herramienta parecida."
+                 ===================================================== -->
+            <section class="slide" data-title="Antecedentes">
+                <div class="slide-header reveal">
+                    <span class="eyebrow">Introducción</span>
+                    <span class="tag">Antecedentes</span>
+                </div>
+                <h2 class="reveal" style="--d:1">Ya existe… <span class="blue">para otros lenguajes</span></h2>
+
+                <div class="lineage">
+                    <div class="card pt-card reveal" style="--d:2">
+                        <h3>Python Tutor</h3>
+                        <div class="url">pythontutor.com · Guo, 2013</div>
+                        <div class="langs">
+                            <span class="lang"><b>✓</b>Python</span>
+                            <span class="lang"><b>✓</b>Java</span>
+                            <span class="lang"><b>✓</b>C</span>
+                            <span class="lang"><b>✓</b>C++</span>
+                            <span class="lang"><b>✓</b>JavaScript</span>
+                        </div>
+                    </div>
+                    <div class="arrow-r reveal" style="--d:3">→</div>
+                    <div class="lua-card reveal" style="--d:4">
+                        <span class="big">?</span>
+                        <span class="name">Lua</span>
+                    </div>
+                </div>
+                <p class="note reveal" style="--d:5">Para Lua no conocemos una herramienta equivalente.</p>
+            </section>
+
+            <!-- =====================================================
+                 4 · INTRODUCCIÓN · OBJETIVO (0:32 – 0:40)
+                 Guion: "Nuestro objetivo es una herramienta didáctica para visualizar programas básicos en
+                 Lua: variables, funciones, recursión y tablas."
+                 ===================================================== -->
+            <section class="slide" data-title="Objetivo">
+                <div class="rings" style="width:1100px;height:1100px"></div>
+                <div class="rings" style="width:800px;height:800px"></div>
+                <div class="centered">
+                    <span class="eyebrow reveal">Objetivo</span>
+                    <div class="quote-mark reveal" style="--d:1">“</div>
+                    <p class="quote reveal" style="--d:2">Una herramienta didáctica para <span class="blue">visualizar</span> programas básicos en Lua</p>
+                    <div class="chips">
+                        <span class="chip reveal" style="--d:3"><span class="ico">x=1</span>Variables</span>
+                        <span class="chip reveal" style="--d:4"><span class="ico">f()</span>Funciones</span>
+                        <span class="chip reveal" style="--d:5"><span class="ico">n!</span>Recursión</span>
+                        <span class="chip reveal" style="--d:6"><span class="ico">{ }</span>Tablas</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 5 · PROPUESTA (0:40 – 0:52)
+                 Guion: "Lua Tutor es una aplicación web: se escribe el código, se ejecuta y se recorre paso a
+                 paso, adelante, atrás o en reproducción automática. En cada paso: la línea actual, la pila
+                 de llamadas con sus variables, las tablas como objetos aparte y la consola."
+                 (Maqueta: paso 31 de 53 del ejemplo bubble sort, datos reales de la traza)
+                 ===================================================== -->
+            <section class="slide" data-title="Propuesta">
+                <div class="slide-header reveal">
+                    <span class="eyebrow">Propuesta</span>
+                    <span class="tag">Qué es</span>
+                </div>
+                <h2 class="reveal" style="--d:1">Escribe, ejecuta y <span class="blue">recorre paso a paso</span></h2>
+
+                <div class="app reveal" style="--d:2">
+                    <div class="app-bar"><i></i><i></i><i></i><span>Lua Tutor · bubble-sort.lua</span></div>
+                    <div class="app-body">
+                        <div class="pane">
+                            <div class="pane-title">Código</div>
+                            <div class="code">
+                                <div class="line-hl"></div>
+                                <div class="row"><span class="ln">2</span><span class="kw">local</span> t = {<span class="num">5</span>, <span class="num">3</span>, <span class="num">8</span>, <span class="num">1</span>, <span class="num">9</span>, <span class="num">2</span>}</div>
+                                <div class="row"><span class="ln">3</span><span class="kw">local</span> n = #t</div>
+                                <div class="row"><span class="ln">4</span></div>
+                                <div class="row"><span class="ln">5</span><span class="kw">for</span> i = <span class="num">1</span>, n - <span class="num">1</span> <span class="kw">do</span></div>
+                                <div class="row"><span class="ln">6</span>  <span class="kw">for</span> j = <span class="num">1</span>, n - i <span class="kw">do</span></div>
+                                <div class="row"><span class="ln">7</span>    <span class="kw">if</span> t[j] &gt; t[j + <span class="num">1</span>] <span class="kw">then</span></div>
+                                <div class="row"><span class="ln">8</span>      t[j], t[j + <span class="num">1</span>] = …</div>
+                                <div class="row"><span class="ln">9</span>    <span class="kw">end</span></div>
+                                <div class="row"><span class="ln">10</span>  <span class="kw">end</span></div>
+                                <div class="row"><span class="ln">11</span><span class="kw">end</span></div>
+                            </div>
+                        </div>
+                        <div class="pane">
+                            <div class="pane-title">Pila de llamadas</div>
+                            <div class="frame">
+                                <div class="fname">main <small>línea 6</small></div>
+                                <div class="var"><span>t</span><span class="ref">tabla #1</span></div>
+                                <div class="var"><span>n</span><span>6</span></div>
+                                <div class="var"><span>i</span><span>3</span></div>
+                                <div class="var changed"><span>j</span><span>1</span></div>
+                            </div>
+                        </div>
+                        <div class="pane">
+                            <div class="pane-title">Heap</div>
+                            <div class="heap-card">
+                                <div class="fname">tabla #1</div>
+                                <div class="cells">
+                                    <div class="cell"><small>1</small><b>3</b></div>
+                                    <div class="cell"><small>2</small><b>1</b></div>
+                                    <div class="cell"><small>3</small><b>5</b></div>
+                                    <div class="cell"><small>4</small><b>2</b></div>
+                                    <div class="cell"><small>5</small><b>8</b></div>
+                                    <div class="cell"><small>6</small><b>9</b></div>
+                                </div>
+                            </div>
+                            <p class="heap-note">Las variables apuntan a la tabla; la tabla vive aparte.</p>
+                        </div>
+                    </div>
+                    <div class="controls">
+                        <span class="btn">◀ Anterior</span>
+                        <span class="btn solid">▶ Reproducir</span>
+                        <span class="btn">Siguiente ▶</span>
+                        <div class="slider"></div>
+                        <span class="step-count">Paso 31 / 53</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 6 · PROPUESTA · ERRORES (0:52 – 1:00)
+                 Guion: "Los errores de sintaxis, o usar algo fuera del subconjunto, se rechazan antes de
+                 ejecutar indicando la línea. Los errores en ejecución sí se recorren, hasta donde ocurrieron."
+                 ===================================================== -->
+            <section class="slide" data-title="Errores">
+                <div class="slide-header reveal">
+                    <span class="eyebrow">Propuesta</span>
+                    <span class="tag">Errores</span>
+                </div>
+                <h2 class="reveal" style="--d:1">Los errores <span class="blue">también se ven</span></h2>
+
+                <div class="two">
+                    <div class="card err-card reveal" style="--d:2">
+                        <span class="when">Antes de ejecutar</span>
+                        <h3>Sintaxis o construcción no soportada</h3>
+                        <div class="code" style="margin-bottom:18px">
+                            <div class="row"><span class="ln">1</span><span class="kw">local</span> x = <span class="num">1</span></div>
+                            <div class="row bad"><span class="ln">2</span><span class="kw">goto</span> fin</div>
+                            <div class="row"><span class="ln">3</span>print(x)</div>
+                        </div>
+                        <div class="banner">
+                            <span class="x">!</span>
+                            <div>
+                                <b>Construcción no soportada · línea 2</b>
+                                <span>goto no está soportado en el visualizador</span>
+                            </div>
+                        </div>
+                        <p class="err-foot">No se ejecuta y se marca la línea</p>
+                    </div>
+                    <div class="card err-card reveal" style="--d:3">
+                        <span class="when">Durante la ejecución</span>
+                        <h3>Error de ejecución</h3>
+                        <div class="code">
+                            <div class="row"><span class="ln">2</span><span class="kw">local</span> persona = <span class="kw">nil</span></div>
+                            <div class="row"><span class="ln">3</span>print(<span class="str">"antes del error"</span>)</div>
+                            <div class="row bad"><span class="ln">4</span>print(persona.nombre)</div>
+                        </div>
+                        <div class="err-out">antes del error<br><span class="e">Error en la línea 4: attempt to index a nil value</span></div>
+                        <p class="err-foot">Se recorre hasta el paso del error</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 7 · IMPLEMENTACIÓN (1:00 – 1:15)
+                 Guion: "Partimos del intérprete del tercer entregable: la gramática en ANTLR y un Visitor que
+                 ejecuta el árbol. El backend en Spring Boot devuelve toda la traza como JSON y el frontend en
+                 React solo la recorre. Todo se levanta con un comando de Docker."
+                 ===================================================== -->
+            <section class="slide" data-title="Implementación">
+                <div class="slide-header reveal">
+                    <span class="eyebrow">Implementación</span>
+                    <span class="tag">Arquitectura</span>
+                </div>
+                <h2 class="reveal" style="--d:1">Del código <span class="blue">a la traza</span></h2>
+
+                <div class="pipeline">
+                    <div class="card stage-card reveal" style="--d:2">
+                        <span class="circle">1</span>
+                        <h3>Código Lua</h3>
+                        <p>Se escribe en el editor</p>
+                        <span class="side fe">React</span>
+                    </div>
+                    <div class="card stage-card reveal" style="--d:3">
+                        <span class="circle">2</span>
+                        <h3>ANTLR 4</h3>
+                        <p>Gramática de Lua 5.4 → árbol sintáctico</p>
+                        <span class="side be">Java 17</span>
+                    </div>
+                    <div class="card stage-card reveal" style="--d:4">
+                        <span class="circle">3</span>
+                        <h3>Visitor</h3>
+                        <p>Intérprete que ejecuta el árbol y avisa a un observador</p>
+                        <span class="side be">Java 17</span>
+                    </div>
+                    <div class="card stage-card reveal" style="--d:5">
+                        <span class="circle">4</span>
+                        <h3>Traza JSON</h3>
+                        <p>Todos los pasos de una vez por <code style="font-family:var(--font-code)">POST /api/trace</code></p>
+                        <span class="side be">Spring Boot</span>
+                    </div>
+                    <div class="card stage-card reveal" style="--d:6">
+                        <span class="circle">5</span>
+                        <h3>Visualización</h3>
+                        <p>Solo recorre la lista de pasos</p>
+                        <span class="side fe">React</span>
+                    </div>
+                </div>
+
+                <div class="facts">
+                    <div class="fact reveal" style="--d:7">Base: el intérprete del tercer entregable</div>
+                    <div class="fact reveal" style="--d:8">Arranque en un comando: <code>docker compose up</code></div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 8 · IMPLEMENTACIÓN · LA TRAZA (1:15 – 1:30)
+                 Guion: "Antes de cada sentencia, y al entrar o salir de una función, se guarda una foto
+                 completa del estado. Retroceder es ir al paso anterior: no hay nada que deshacer."
+                 (Tira: los 8 primeros pasos reales de fact(4))
+                 ===================================================== -->
+            <section class="slide" data-title="Traza">
+                <div class="slide-header reveal">
+                    <span class="eyebrow">Implementación</span>
+                    <span class="tag">La traza</span>
+                </div>
+                <h2 class="reveal" style="--d:1">Una <span class="blue">foto del estado</span> en cada paso</h2>
+
+                <div class="film">
+                    <div class="shot reveal" style="--d:2"><span class="n">1</span><span class="meta">línea 2 <em>line</em></span><span class="fr top">main</span></div>
+                    <div class="shot reveal" style="--d:2.5"><span class="n">2</span><span class="meta">línea 9 <em>line</em></span><span class="fr top">main</span></div>
+                    <div class="shot reveal" style="--d:3"><span class="n">3</span><span class="meta">línea 2 <em>call</em></span><span class="fr top">fact n=4</span><span class="fr">main</span></div>
+                    <div class="shot reveal" style="--d:3.5"><span class="n">4</span><span class="meta">línea 3 <em>line</em></span><span class="fr top">fact n=4</span><span class="fr">main</span></div>
+                    <div class="shot reveal" style="--d:4"><span class="n">5</span><span class="meta">línea 6 <em>line</em></span><span class="fr top">fact n=4</span><span class="fr">main</span></div>
+                    <div class="shot reveal" style="--d:4.5"><span class="n">6</span><span class="meta">línea 2 <em>call</em></span><span class="fr top">fact n=3</span><span class="fr">fact n=4</span><span class="fr">main</span></div>
+                    <div class="shot now reveal" style="--d:5"><span class="n">7</span><span class="meta">línea 3 <em>line</em></span><span class="fr top">fact n=3</span><span class="fr">fact n=4</span><span class="fr">main</span></div>
+                    <div class="shot reveal" style="--d:5.5"><span class="n">8</span><span class="meta">línea 6 <em>line</em></span><span class="fr top">fact n=3</span><span class="fr">fact n=4</span><span class="fr">main</span></div>
+                </div>
+                <div class="scrub reveal" style="--d:6"><div class="fill"></div><div class="knob"></div></div>
+
+                <div class="trace-notes">
+                    <div class="reveal" style="--d:7"><b>01</b>Antes de cada sentencia y al entrar o salir de una función</div>
+                    <div class="reveal" style="--d:8"><b>02</b>Retroceder = ir al paso anterior</div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 9 · DEMO EN VIVO (1:30 – 4:00)
+                 Cambiar a la app (localhost:3000). Selector "Cargar un ejemplo…" → Ejecutar.
+                 ===================================================== -->
+            <section class="slide" data-title="Demo">
+                <div class="slide-header reveal">
+                    <span class="eyebrow">Demo en vivo</span>
+                    <span class="tag">Tres ejemplos</span>
+                </div>
+                <h2 class="reveal" style="--d:1">Veámoslo <span class="blue">funcionando</span></h2>
+
+                <div class="demo-grid">
+                    <div class="card demo-card reveal" style="--d:2">
+                        <span class="glyph">fact(4)</span>
+                        <span class="idx">01</span>
+                        <h3>Factorial recursivo</h3>
+                        <p>Cada llamada con su propio frame y su valor de retorno</p>
+                        <div class="steps"><b>19</b><span>pasos</span></div>
+                    </div>
+                    <div class="card demo-card reveal" style="--d:3">
+                        <span class="glyph">{ }</span>
+                        <span class="idx">02</span>
+                        <h3>Bubble sort</h3>
+                        <p>La tabla cambia en el heap; reproducir, saltar y retroceder</p>
+                        <div class="steps"><b>53</b><span>pasos</span></div>
+                    </div>
+                    <div class="card demo-card reveal" style="--d:4">
+                        <span class="glyph">nil.x</span>
+                        <span class="idx">03</span>
+                        <h3>Error de ejecución</h3>
+                        <p>Navegar hasta el error y ver el estado en que quedó</p>
+                        <div class="steps"><b>4</b><span>pasos</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 10 · PRUEBAS Y VALIDACIÓN (4:00 – 4:25)
+                 Guion: "Más de 450 pruebas automáticas. El intérprete se compara con la salida del Lua 5.4
+                 real y las trazas con ejemplos compartidos por backend y frontend. Además, pruebas de punta a
+                 punta en el navegador con los ejemplos que acaban de ver."
+                 ===================================================== -->
+            <section class="slide" data-title="Pruebas">
+                <div class="slide-header reveal">
+                    <span class="eyebrow">Pruebas y validación</span>
+                    <span class="tag">Resultados</span>
+                </div>
+                <h2 class="reveal" style="--d:1">¿Cómo sabemos <span class="blue">que funciona</span>?</h2>
+
+                <div class="stats">
+                    <div class="card stat reveal" style="--d:2"><b>371</b><span>pruebas del backend</span><small>Intérprete, trazas y API</small></div>
+                    <div class="card stat reveal" style="--d:3"><b>112</b><span>pruebas del frontend</span><small>Lógica y componentes</small></div>
+                    <div class="card stat reveal" style="--d:4"><b>= 5.4</b><span>salida idéntica a Lua real</span><small>Comparación contra lua5.4</small></div>
+                    <div class="card stat reveal" style="--d:5"><b>1000</b><span>pasos como tope</span><small>Ataja los bucles infinitos</small></div>
+                </div>
+
+                <div class="scenarios reveal" style="--d:6">
+                    <div class="when">Escenarios cubiertos</div>
+                    <div class="scen">
+                        <span>Programas correctos</span>
+                        <span>Errores de sintaxis</span>
+                        <span>Errores de ejecución</span>
+                        <span>Construcciones no soportadas</span>
+                        <span>Bucles infinitos</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 11 · CONCLUSIONES (4:25 – 4:40)
+                 Guion: "Lua Tutor cumple su objetivo. Su límite es el subconjunto soportado. Como trabajo
+                 futuro: ampliarlo, flechas entre variables y tablas, colorear el código y traducir errores."
+                 ===================================================== -->
+            <section class="slide" data-title="Conclusiones">
+                <div class="slide-header reveal">
+                    <span class="eyebrow">Conclusiones</span>
+                    <span class="tag">Cierre</span>
+                </div>
+                <h2 class="reveal" style="--d:1">La ejecución de Lua <span class="blue">ahora se ve</span></h2>
+
+                <div class="concl">
+                    <div>
+                        <div class="highlight reveal" style="--d:2">
+                            <p>Cumple el objetivo: programas básicos en Lua, recorridos paso a paso.</p>
+                            <div class="cite">Variables · funciones · recursión · tablas</div>
+                        </div>
+                        <div class="limit reveal" style="--d:3">
+                            Límite, el subconjunto:
+                            <s>metatablas</s><s>corrutinas</s><s>pcall</s>
+                        </div>
+                    </div>
+                    <div class="future">
+                        <div class="when reveal" style="--d:3">Trabajo futuro</div>
+                        <div class="future-item reveal" style="--d:4"><span class="circle">1</span>Ampliar el subconjunto de Lua</div>
+                        <div class="future-item reveal" style="--d:5"><span class="circle">2</span>Flechas entre variables y tablas</div>
+                        <div class="future-item reveal" style="--d:6"><span class="circle">3</span>Coloreado de código en el editor</div>
+                        <div class="future-item reveal" style="--d:7"><span class="circle">4</span>Mensajes de error en español</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 12 · REFERENCIAS (4:40 – 4:50) — no se leen
+                 ===================================================== -->
+            <section class="slide" data-title="Referencias">
+                <div class="slide-header reveal">
+                    <span class="eyebrow">Referencias</span>
+                    <span class="tag">Bibliografía</span>
+                </div>
+                <h2 class="reveal" style="--d:1">Referencias</h2>
+                <ul class="refs">
+                    <li class="reveal" style="--d:2"><span class="k">[1]</span><div><div class="t">Online Python Tutor: Embeddable Web-Based Program Visualization for CS Education</div><div class="s">Guo, P. J. · SIGCSE ’13, 2013</div></div></li>
+                    <li class="reveal" style="--d:3"><span class="k">[2]</span><div><div class="t">Lua 5.4 Reference Manual</div><div class="s">Ierusalimschy, R., de Figueiredo, L. H., Celes, W. · lua.org/manual/5.4</div></div></li>
+                    <li class="reveal" style="--d:4"><span class="k">[3]</span><div><div class="t">The Definitive ANTLR 4 Reference</div><div class="s">Parr, T. · Pragmatic Bookshelf, 2013</div></div></li>
+                    <li class="reveal" style="--d:5"><span class="k">[4]</span><div><div class="t">Documentación de Spring Boot y de React</div><div class="s">spring.io/projects/spring-boot · react.dev</div></div></li>
+                </ul>
+            </section>
+
+            <!-- =====================================================
+                 13 · CIERRE
+                 ===================================================== -->
+            <section class="slide closing" data-title="Gracias">
+                <div class="rings" style="width:900px;height:900px"></div>
+                <div class="rings" style="width:640px;height:640px"></div>
+                <div class="centered">
+                    <div class="accent-line reveal"></div>
+                    <h1 class="reveal" style="--d:1; margin-top:40px">Gracias</h1>
+                    <span class="cta reveal" style="--d:2">¿Preguntas?</span>
+                    <p class="who reveal" style="--d:3">Martin Moreno Jara · Camilo Londoño Moreno · Juan David Ardila Diaz</p>
+                </div>
+            </section>
+
+            <!-- Chrome persistente: contador, título, flechas y progreso -->
+            <div class="chrome-counter" id="counter">01 / 13</div>
+            <div class="chrome-title">Lua Tutor</div>
+            <nav class="chrome-nav" aria-label="Navegación">
+                <button class="nav-btn" id="prevBtn" aria-label="Diapositiva anterior">←</button>
+                <button class="nav-btn" id="nextBtn" aria-label="Diapositiva siguiente">→</button>
+            </nav>
+            <div class="chrome-progress" id="progress"></div>
+        </main>
+    </div>
+
+    <script>
+        /* ===========================================
+           CONTROLADOR DE LA PRESENTACIÓN
+           Escala el escenario 1920×1080, navega con teclado/rueda/toque/botones
+           y recuerda la diapositiva en el hash (#3).
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.slides = Array.from(document.querySelectorAll('.slide'));
+                this.stage = document.getElementById('deckStage');
+                this.counter = document.getElementById('counter');
+                this.progress = document.getElementById('progress');
+                this.prevBtn = document.getElementById('prevBtn');
+                this.nextBtn = document.getElementById('nextBtn');
+                this.current = 0;
+                this.wheelLock = false;
+
+                this.setupStageScale();
+                this.setupKeyboardNav();
+                this.setupWheelNav();
+                this.setupTouchNav();
+                this.prevBtn.addEventListener('click', () => this.go(this.current - 1));
+                this.nextBtn.addEventListener('click', () => this.go(this.current + 1));
+
+                const fromHash = parseInt(location.hash.slice(1), 10);
+                this.go(Number.isFinite(fromHash) ? fromHash - 1 : 0);
+            }
+
+            setupStageScale() {
+                const scale = () => {
+                    const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+                    const x = (window.innerWidth - 1920 * f) / 2;
+                    const y = (window.innerHeight - 1080 * f) / 2;
+                    this.stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+                };
+                scale();
+                window.addEventListener('resize', scale);
+            }
+
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.target.isContentEditable) return;
+                    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); this.go(this.current + 1); }
+                    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); this.go(this.current - 1); }
+                    else if (e.key === 'Home') this.go(0);
+                    else if (e.key === 'End') this.go(this.slides.length - 1);
+                });
+            }
+
+            setupWheelNav() {
+                window.addEventListener('wheel', (e) => {
+                    if (this.wheelLock || Math.abs(e.deltaY) < 30) return;
+                    this.wheelLock = true;
+                    this.go(this.current + (e.deltaY > 0 ? 1 : -1));
+                    setTimeout(() => { this.wheelLock = false; }, 700);
+                }, { passive: true });
+            }
+
+            setupTouchNav() {
+                let startX = null;
+                window.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+                window.addEventListener('touchend', (e) => {
+                    if (startX === null) return;
+                    const dx = e.changedTouches[0].clientX - startX;
+                    if (Math.abs(dx) > 50) this.go(this.current + (dx < 0 ? 1 : -1));
+                    startX = null;
+                });
+            }
+
+            go(index) {
+                const n = this.slides.length;
+                this.current = Math.max(0, Math.min(index, n - 1));
+                this.slides.forEach((s, i) => {
+                    s.classList.toggle('active', i === this.current);
+                    s.classList.toggle('visible', i === this.current);
+                    s.classList.toggle('prev', i < this.current);
+                });
+                const pad = (v) => String(v).padStart(2, '0');
+                this.counter.textContent = `${pad(this.current + 1)} / ${pad(n)}`;
+                this.progress.style.width = `${((this.current + 1) / n) * 100}%`;
+                this.prevBtn.disabled = this.current === 0;
+                this.nextBtn.disabled = this.current === n - 1;
+                history.replaceState(null, '', `#${this.current + 1}`);
+            }
+        }
+
+        /* ===========================================
+           EDICIÓN EN LÍNEA
+           E o la esquina superior izquierda activan la edición; Ctrl+S descarga el HTML editado.
+           Los cambios se guardan también en localStorage (si está disponible).
+           =========================================== */
+        class InlineEditor {
+            constructor() {
+                this.isActive = false;
+                this.key = 'lua-tutor-deck-edits';
+                this.targets = () => document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide p, .slide .eyebrow, .slide .tag, .slide .t, .slide .s, .slide .future-item, .slide .question p, .slide .scen span');
+                this.restore();
+            }
+            toggleEditMode() {
+                this.isActive = !this.isActive;
+                this.targets().forEach((el) => el.setAttribute('contenteditable', this.isActive ? 'true' : 'false'));
+                document.getElementById('editToggle').classList.toggle('active', this.isActive);
+                if (!this.isActive) this.save();
+            }
+            save() {
+                try {
+                    const data = Array.from(this.targets()).map((el) => el.innerHTML);
+                    localStorage.setItem(this.key, JSON.stringify(data));
+                } catch (e) { /* sin almacenamiento: no pasa nada */ }
+            }
+            restore() {
+                try {
+                    const data = JSON.parse(localStorage.getItem(this.key) || 'null');
+                    if (!data) return;
+                    const els = this.targets();
+                    if (data.length !== els.length) return;
+                    els.forEach((el, i) => { el.innerHTML = data[i]; });
+                } catch (e) { /* ignorar */ }
+            }
+            download() {
+                this.targets().forEach((el) => el.removeAttribute('contenteditable'));
+                const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+                a.download = 'presentacion.html';
+                a.click();
+                if (this.isActive) this.targets().forEach((el) => el.setAttribute('contenteditable', 'true'));
+            }
+        }
+
+        const deck = new SlidePresentation();
+        const editor = new InlineEditor();
+
+        const toggle = document.getElementById('editToggle');
+        const hotzone = document.querySelector('.edit-hotzone');
+        let hideTimeout = null;
+        const hideLater = () => {
+            hideTimeout = setTimeout(() => { if (!editor.isActive) toggle.classList.remove('show'); }, 400);
+        };
+        toggle.addEventListener('click', () => editor.toggleEditMode());
+        hotzone.addEventListener('click', () => editor.toggleEditMode());
+        hotzone.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); toggle.classList.add('show'); });
+        hotzone.addEventListener('mouseleave', hideLater);
+        toggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+        toggle.addEventListener('mouseleave', hideLater);
+        document.addEventListener('keydown', (e) => {
+            if ((e.key === 'e' || e.key === 'E') && !e.target.isContentEditable) editor.toggleEditMode();
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); editor.save(); editor.download(); }
+        });
+    </script>
+</body>
+</html>
