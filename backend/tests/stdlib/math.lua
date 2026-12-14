@@ -1,0 +1,8 @@
+print(math.floor(3.7), math.floor(-3.7), math.floor(5), math.floor(-0.5), math.floor(1e300))
+print(math.ceil(3.2), math.ceil(-3.2), math.ceil(5), math.ceil(0.5), math.ceil(-0.5))
+print(math.abs(-5), math.abs(5), math.abs(-2.5), math.abs(0), math.abs(-0.0))
+print(math.max(1, 5, 3), math.max(2.5, 1), math.max(1, 2.5), math.max(-1, -2), math.max(7))
+print(math.min(1, 5, 3), math.min(2.5, 1), math.min(1, 2.5), math.min(-1, -2), math.min(7))
+print(math.sqrt(16), math.sqrt(2), math.sqrt(0), math.sqrt(2.25), math.sqrt(10))
+print(math.pi, math.huge, -math.huge, math.huge > 1e308)
+print(math.floor(2^31 + 0.5), math.floor(2^62), math.floor(2^63), math.ceil(-2^63))

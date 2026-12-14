@@ -8,41 +8,49 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  backend:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      # Se usa JDK 17 porque --release 8 necesita un JDK 9 o más nuevo; con esa opción
-      # el compilador rechaza lo que el juez (Java 8) no aceptaría.
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+          cache: maven
 
-      - name: Download dependencies
-        run: |
-          mkdir -p lib
-          curl -fsSL -o lib/antlr-4.13.2-complete.jar \
-            https://www.antlr.org/download/antlr-4.13.2-complete.jar
-          curl -fsSL -o lib/junit-platform-console-standalone-1.11.4.jar \
-            https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.11.4/junit-platform-console-standalone-1.11.4.jar
+      # Compila (genera el parser con ANTLR) y corre todas las pruebas:
+      # unitarias, API, los 6 casos completos y las secciones contra lua5.4.
+      - name: Test
+        run: mvn -B verify
 
-      - name: Build interpreter
-        run: bash ./build.sh
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
 
-      - name: Check Java 8 compatibility
-        run: |
-          mkdir -p out-test/java8
-          javac --release 8 -encoding UTF-8 -cp lib/antlr-4.13.2-complete.jar \
-            -d out-test/java8 gen/*.java src/*.java
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
 
-      # Los 6 casos completos contra los .expected de lua5.4.
-      - name: Run test cases
-        run: bash ./run_tests.sh
+      - name: Install dependencies
+        run: npm ci
 
-      # Todas las clases tests/*Test.java: casos, secciones y pruebas unitarias de B.
-      - name: Run unit tests
-        run: bash ./run_unit_tests.sh
+      # tsc + build de producción
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test

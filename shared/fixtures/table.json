@@ -1,0 +1,256 @@
+{
+  "status": "ok",
+  "error": null,
+  "steps": [
+    {
+      "line": 1,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 1,
+          "locals": []
+        }
+      ],
+      "globals": [],
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 2,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 2,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": []
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 3,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 3,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "integer",
+                "value": 1
+              },
+              "value": {
+                "type": "integer",
+                "value": 10
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 4,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 4,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "integer",
+                "value": 1
+              },
+              "value": {
+                "type": "integer",
+                "value": 10
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 2
+              },
+              "value": {
+                "type": "integer",
+                "value": 20
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 5,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 5,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "integer",
+                "value": 1
+              },
+              "value": {
+                "type": "integer",
+                "value": 10
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 2
+              },
+              "value": {
+                "type": "integer",
+                "value": 20
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "nombre"
+              },
+              "value": {
+                "type": "string",
+                "value": "lista"
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": null,
+      "event": "end",
+      "stack": [
+        {
+          "name": "main",
+          "line": 5,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "alias",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "integer",
+                "value": 1
+              },
+              "value": {
+                "type": "integer",
+                "value": 10
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 2
+              },
+              "value": {
+                "type": "integer",
+                "value": 20
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "nombre"
+              },
+              "value": {
+                "type": "string",
+                "value": "lista"
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    }
+  ]
+}

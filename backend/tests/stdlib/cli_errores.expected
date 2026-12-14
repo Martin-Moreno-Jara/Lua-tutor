@@ -1,0 +1,21 @@
+false	tests/stdlib/cli_errores.lua:1: bad argument #1 to 'tonumber' (value expected)
+false	tests/stdlib/cli_errores.lua:2: bad argument #2 to 'tonumber' (base out of range)
+false	tests/stdlib/cli_errores.lua:3: bad argument #1 to 'tonumber' (string expected, got number)
+false	tests/stdlib/cli_errores.lua:4: bad argument #1 to 'insert' (table expected, got nil)
+false	tests/stdlib/cli_errores.lua:5: bad argument #2 to 'insert' (position out of bounds)
+false	tests/stdlib/cli_errores.lua:6: wrong number of arguments to 'insert'
+false	tests/stdlib/cli_errores.lua:7: wrong number of arguments to 'insert'
+false	tests/stdlib/cli_errores.lua:8: bad argument #2 to 'remove' (position out of bounds)
+false	tests/stdlib/cli_errores.lua:9: bad argument #1 to 'remove' (table expected, got nil)
+false	tests/stdlib/cli_errores.lua:10: bad argument #1 to 'rep' (string expected, got no value)
+false	tests/stdlib/cli_errores.lua:11: bad argument #1 to 'sub' (string expected, got no value)
+false	tests/stdlib/cli_errores.lua:12: bad argument #2 to 'sub' (number expected, got string)
+false	tests/stdlib/cli_errores.lua:13: bad argument #1 to 'len' (string expected, got table)
+false	tests/stdlib/cli_errores.lua:14: bad argument #2 to 'format' (number has no integer representation)
+false	tests/stdlib/cli_errores.lua:15: bad argument #2 to 'format' (number expected, got string)
+false	tests/stdlib/cli_errores.lua:16: bad argument #2 to 'format' (no value)
+false	tests/stdlib/cli_errores.lua:17: invalid conversion '%y' to 'format'
+false	tests/stdlib/cli_errores.lua:18: bad argument #1 to 'floor' (number expected, got string)
+false	tests/stdlib/cli_errores.lua:19: bad argument #1 to 'max' (value expected)
+false	tests/stdlib/cli_errores.lua:20: bad argument #1 to 'sqrt' (number expected, got nil)
+false	tests/stdlib/cli_errores.lua:21: bad argument #1 to 'abs' (number expected, got table)

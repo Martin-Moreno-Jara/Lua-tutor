@@ -1,0 +1,5 @@
+print(tonumber("10"), tonumber("  0x1f  "), tonumber("3.5"), tonumber("1e2"))
+print(tonumber("abc"), tonumber(""), tonumber("12abc"), tonumber("-7"))
+print(tonumber(42), tonumber(2.5), tonumber(true), tonumber(nil))
+print(tonumber("ff", 16), tonumber("zz", 36), tonumber("8", 8), tonumber("101", 2), tonumber("-101", 2))
+print(tonumber("10") + 1, tonumber("0x10") * 2, tonumber("5") // 2)

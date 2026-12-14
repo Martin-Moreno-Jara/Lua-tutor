@@ -1,39 +1,80 @@
-# Intérprete de Lua
+# Visualizador de Lua paso a paso
 
-Implementación de un intérprete para el lenguaje de programación Lua usando
-ANTRL. Trabajo para la materia de lenguajes de programación 2026-2 Universidad
-Nacional de Colombia.
+Una herramienta web al estilo de [Python Tutor](https://pythontutor.com) para Lua. Escribes un
+programa en un subconjunto de Lua 5.4, lo ejecutas y lo recorres paso a paso, viendo en cada paso
+la línea actual, la pila de llamadas con sus variables, las globales, las tablas del heap y la
+salida de consola. Los errores de sintaxis y de ejecución se reportan con su línea.
 
-## Integrantes
+El intérprete está escrito en Java con ANTLR 4 y un Visitor. El backend (Spring Boot) ejecuta el
+programa y devuelve la traza completa; el frontend (React) solo la navega.
 
-- Martin Moreno Jara - <mamorenoj@unal.edu.co>
-- Camilo Londoño Moreno - <calondonom@unal.edu.co>
-- Juan David Ardila Diaz - <juardilad@unal.edu.co>
+## Cómo correrlo
 
-## Ejecución
+### Con Docker (un comando)
 
-1. Si no cuenta con el jar de antlr `antlr-4.13.2-complete.jar` en la carpeta lib, descargarlo e incluirlo ahí. [Link de descarga](https://www.antlr.org/download/antlr-4.13.2-complete.jar).
-2. Ejecutar el script `build.sh` para convertir los archivos de gramática en código de Java, y compilar dicho código
-3. Ejecutar el script `run_tests.sh` para constatar que el análisis léxico y sintáctico se hace adecuadamente para los casos de prueba considerados.
-4. Para generar el zip de entrega a UNCode, ejecutar `package.sh`. Crea `dist/lua-interpreter.zip` con las carpetas `src` y `lib`, y verifica que compile con Java 8.
-  
-## Observaciones
+Hace falta [Docker](https://docs.docker.com/get-docker/) con Compose. Desde la raíz del repo:
 
-### Gramática
+```bash
+docker compose up --build
+```
 
-- La gramática fue sacada de: [Gramática de Lua](https://github.com/antlr/grammars-v4/tree/master/lua).
-  
-- Los casos de prueba están escritos en Lua 5.4. Por lo tanto la gramática también adapta esta versión. De ahí que haya algunas características que no se incluyen con respecto al manual de referencia oficial de Lua 5.5 con el cual se trabajó a lo largo del semestre, como:
-  - las derivaciones `global`en `stat` no existen
-  - Los `attnamelist` solo admiten el atributo como posfijo, no como prefijo.
-  - El Name opcional en la derivación de varargparam no existe.
-- Los operadores binarios se descomponen en varias reglas para implementar precedencia.
-  - Hay una mejora que se puede hacer a los operadores bitwise, porque en la gramática actual no implementan la precedencia que sí implementa Lua real.
-- La regla general es asociatividad por la izquieda pero algunos, como el exponente, requieren asociatividad por derecha.
-- La forma en la que se escribieron prefixexp, var y functioncall es porque antlr no puede trabajar con gramáticas con recursividad indirecta por la izquierda.
-- Las clases `LuaLexerBase.java` y `LuaParserBase.java` también se sacarón del repositorio de gramáticas de antlr.
-- Los operadores binarios de `exp` siguen la tabla de precedencia del manual de Lua 5.4 (§3.4.8). En ANTLR la alternativa que aparece primero tiene mayor precedencia, así que el orden es: `^` > unarios > `* / // %` > `+ -` > `..` > `<< >>` > `&` > `~` > `|` > comparaciones > `and` > `or`. El `^` va antes que los unarios para que `-2^2` sea `-(2^2)`.
-- La regla general es asociatividad por la izquierda, pero `^` y `..` son asociativos por la derecha (`<assoc = right>`).
-- Las alternativas de `stat`, `exp`, `prefixexp`, `var`, `functioncall` y `field` tienen etiquetas (`# WhileStat`, `# AddExp`, ...). ANTLR genera un método `visitXxx` por cada etiqueta, así el visitor no tiene que averiguar qué alternativa se reconoció. En los operadores, `op = ...` guarda el token del operador (`ctx.op`).
-- En el manual, `prefixexp`, `var` y `functioncall` tienen recursión izquierda indirecta (`prefixexp → var → prefixexp`), que ANTLR no soporta. Se resolvió metiendo los casos de `var` y `functioncall` dentro de `prefixexp`, con lo que la recursión queda directa y ANTLR la reescribe. El árbol queda anidado (`a.b[c]()` es `CallExp(IndexExp(FieldExp(a, b), c))`). Las reglas `var` y `functioncall` siguen existiendo, pero solo usan `prefixexp` y sirven para restringir qué puede asignarse y qué puede ser una sentencia (`(a) = 1` y `a.b` solo siguen siendo errores de sintaxis).
-- La clase `LuaLexerBase.java` se sacó del repositorio de gramáticas de antlr.
+Cuando termine de construir, abre <http://localhost:3000>. Si ese puerto está ocupado:
+
+```bash
+WEB_PORT=4000 docker compose up --build
+```
+
+Para apagarlo: `Ctrl+C` y luego `docker compose down`.
+
+### Sin Docker
+
+Hace falta JDK 17, Maven y Node 22. En dos terminales:
+
+```bash
+# Backend (http://localhost:8080)
+cd backend
+mvn spring-boot:run
+```
+
+```bash
+# Frontend (http://localhost:5173); Vite reenvía /api al backend
+cd frontend
+npm install
+npm run dev
+```
+
+Abre <http://localhost:5173>.
+
+## Pruebas
+
+```bash
+cd backend && mvn test      # unitarias, API, trazas y comparación con lua5.4
+cd frontend && npm test     # lógica y componentes
+```
+
+El CI (`.github/workflows/ci.yml`) corre ambas en cada push. Las pruebas del backend comparan la
+salida del intérprete con salidas de `lua5.4` ya guardadas en el repo; solo hace falta tener
+`lua5.4` instalado para regenerarlas (`backend/tests/gen_sections.py`, `backend/tests/gen_stdlib.py`).
+
+## Qué soporta
+
+- **Tipos:** nil, boolean, número (entero y flotante), string, tabla y función.
+- **Control:** `if`/`elseif`/`else`, `while`, `repeat … until`, `for` numérico, `for … in ipairs/pairs`
+  y `break`.
+- **Funciones:** del usuario, con recursión y múltiples valores de retorno.
+- **Librería:** `print`, `type`, `tostring`, `tonumber`, `ipairs`, `pairs`, `table.insert`,
+  `table.remove`, `string.len/sub/upper/lower/rep/format` y `math.floor/ceil/abs/max/min/sqrt/random/pi/huge`.
+- **Fuera:** metatablas, corrutinas, `goto`, `<const>`/`<close>`, módulos, E/S, `load`,
+  `pcall`/`error` y varargs `...`. Usar una construcción así da `unsupported` (sintaxis) o un error
+  "no está soportado en el visualizador" (funciones).
+- **Límites:** 1000 pasos por ejecución (también ataja los bucles infinitos) y 200 llamadas apiladas.
+
+## Estructura
+
+| Carpeta | Contenido |
+|---|---|
+| `backend/` | Intérprete (`lua.interp`), trazas (`lua.trace`) y API (`lua.web`), con Spring Boot 3 y Java 17. |
+| `frontend/` | Interfaz con React, Vite y Vitest. |
+| `shared/fixtures/` | Trazas de ejemplo (`*.json`) con su programa (`*.lua`): las usan los dos lados como contrato. |
+| `docs/trace-format.md` | Formato de la traza que devuelve `POST /api/trace`. |
+| `backlog.md` | Plan de trabajo por slices. |
