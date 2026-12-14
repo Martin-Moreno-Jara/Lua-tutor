@@ -1,13 +1,16 @@
 body { margin: 0; font-family: system-ui, sans-serif; }
 .app { display: flex; flex-direction: column; min-height: 100vh; }
-.app-header { display: flex; align-items: center; gap: 1.5rem; padding: 0.5rem 1rem; border-bottom: 1px solid #ccc; }
-.app-header h1 { font-size: 1.2rem; margin: 0; }
-.controls { display: flex; align-items: center; gap: 0.4rem; }
+.app-header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.5rem; padding: 0.5rem 1rem; border-bottom: 1px solid #ccc; }
+.app-header h1 { font-size: 1.2rem; margin: 0; white-space: nowrap; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .controls button { padding: 0.25rem 0.7rem; cursor: pointer; }
 .controls button:disabled { cursor: default; }
-.step-indicator { margin-left: 0.6rem; color: #555; font-variant-numeric: tabular-nums; }
-.app-main { flex: 1; display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr auto; gap: 1rem; padding: 1rem; }
-.zone { border: 1px solid #ccc; border-radius: 4px; padding: 0.5rem 1rem; }
+.controls .play { min-width: 6.5rem; }
+.controls select { padding: 0.2rem 0.3rem; }
+.controls input[type=range] { width: 9rem; }
+.step-indicator { margin-left: 0.6rem; white-space: nowrap; color: #555; font-variant-numeric: tabular-nums; }
+.app-main { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 1fr auto; gap: 1rem; padding: 1rem; }
+.zone { border: 1px solid #ccc; border-radius: 4px; padding: 0.5rem 1rem; min-width: 0; overflow-x: auto; }
 .zone h2 { font-size: 1rem; margin: 0 0 0.5rem; }
 .zone-console { grid-column: 1 / -1; min-height: 6rem; }
 .code { list-style: none; margin: 0; padding: 0; font-family: ui-monospace, monospace; font-size: 0.95rem; }

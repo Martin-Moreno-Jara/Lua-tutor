@@ -442,38 +442,37 @@ lo que está dentro funciona, incluida la librería prometida.
 
 ## Slice 7: Reproducción y demo (dom tarde)
 
-### Tarea 7.1: Docker y arranque en un comando
+### Tarea 7.1 ✅: Docker y arranque en un comando
 
-- [ ] Crear Dockerfiles de backend y frontend y un `docker-compose.yaml` que
+- [x] Crear Dockerfiles de backend y frontend y un `docker-compose.yaml` que
   levante todo con `docker compose up`.
-- [ ] Documentar en el `README.md` raíz cómo correrlo en local, con Docker o
+- [x] Documentar en el `README.md` raíz cómo correrlo en local, con Docker o
   sin él.
 - **Pruebas:** en una máquina limpia, `docker compose up` deja la app
   funcionando en `localhost`, verificado a mano por otra persona del equipo.
 
-### Tarea 7.2: Reproducir
+### Tarea 7.2 ✅: Reproducir
 
-- [ ] Añadir un botón Reproducir/Pausa que avanza un paso cada cierto
+- [x] Añadir un botón Reproducir/Pausa que avanza un paso cada cierto
   intervalo, con un selector de velocidad, y se detiene al llegar al final.
-- [ ] Añadir un slider para saltar a cualquier paso.
-- [ ] *(opcional)* Atajos de teclado: ← y → para moverse, espacio para
-  reproducir.
+- [x] Añadir un slider para saltar a cualquier paso.
+- *(Los atajos de teclado pasaron a "Tareas opcionales".)*
 - **Pruebas:** en Vitest, con timers falsos, la reproducción avanza un paso por
   tick, se detiene en el último y la pausa congela el índice.
 
 ### Tarea 7.3: Ejemplos y guion de la demo
 
-- [ ] Añadir un selector de ejemplos precargados:
+- [x] Añadir un selector de ejemplos precargados:
   1. factorial recursivo,
   2. bubble sort sobre una tabla,
   3. retorno múltiple (mínimo y máximo),
   4. `for … in pairs` sobre un diccionario,
   5. error de runtime,
   6. construcción no soportada.
-- [ ] Escribir `docs/demo.md` con el guion de 5 minutos: qué es (1 min),
+- [x] Escribir `docs/demo.md` con el guion de 5 minutos: qué es (1 min),
   arquitectura ANTLR → Visitor → traza → React (1 min) y demo con los ejemplos
   1, 2 y 5 (3 min).
-- [ ] Hacer un ensayo con cronómetro.
+- [ ] Hacer un ensayo con cronómetro. *(Pendiente del equipo: el guion trae casillas para anotar los tiempos.)*
 - **Pruebas:** cada ejemplo precargado tiene una prueba en el backend que
   verifica que se ejecuta con el `status` esperado, para que la demo no se
   rompa por un cambio de último minuto.
@@ -501,3 +500,8 @@ Se hacen solo si sobra tiempo; no están en la ruta mínima de la demo.
 - [ ] Dibujar flechas SVG desde cada variable que referencia una tabla hasta su
   tarjeta en el heap, como en Python Tutor. Hoy la relación se ve con el texto
   `tabla #id` y con el resaltado al pasar el mouse.
+
+### Opcional B: Atajos de teclado (de la tarea 7.2)
+
+- [ ] ← y → para moverse entre pasos y la barra espaciadora para reproducir o
+  pausar.

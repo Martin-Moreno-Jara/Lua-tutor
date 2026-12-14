@@ -178,3 +178,38 @@ describe('App: errores sin pasos (sintaxis y no soportado)', () => {
     expect(await screen.findByText('Paso 1 de 4')).toBeInTheDocument()
   })
 })
+
+describe('App: ejemplos precargados', () => {
+  const picker = () => screen.getByRole('combobox', { name: 'Ejemplos' }) as HTMLSelectElement
+
+  it('ofrece los seis ejemplos más una opción inicial', () => {
+    render(<App />)
+    const options = Array.from(picker().options).map((o) => o.textContent)
+    expect(options).toHaveLength(7)
+    expect(options[0]).toBe('Cargar un ejemplo…')
+    expect(options).toContain('Factorial recursivo')
+    expect(options).toContain('Construcción no soportada (goto)')
+  })
+
+  it('elegir un ejemplo pone su código en el editor', async () => {
+    render(<App initialCode="algo anterior" />)
+    await userEvent.selectOptions(picker(), 'Factorial recursivo')
+    expect(editor().value).toContain('function fact(n)')
+    expect(editor().value).not.toContain('algo anterior')
+  })
+
+  it('el selector vuelve a la opción inicial para poder elegir el mismo ejemplo otra vez', async () => {
+    render(<App />)
+    await userEvent.selectOptions(picker(), 'Error de runtime')
+    expect(picker().value).toBe('')
+  })
+
+  it('Ejecutar envía el código del ejemplo elegido', async () => {
+    const fetchMock = mockFetch(async () => respondWith(hello))
+    render(<App />)
+    await userEvent.selectOptions(picker(), 'Retorno múltiple (mínimo y máximo)')
+    await run()
+    const [, options] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+    expect(JSON.parse(options.body as string).code).toContain('local function minmax(t)')
+  })
+})

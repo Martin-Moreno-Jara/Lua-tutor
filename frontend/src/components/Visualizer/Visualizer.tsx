@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Trace } from '../../lib/trace'
-import { useNavigation } from '../../lib/useNavigation'
+import { useNavigation } from '../../lib/useNavigation/useNavigation'
 import CodeView from '../CodeView/CodeView'
 import Controls from '../Controls/Controls'
 import ConsolePanel from '../ConsolePanel/ConsolePanel'
@@ -18,7 +18,8 @@ interface VisualizerProps {
 }
 
 export default function Visualizer({ code, trace, onEdit }: VisualizerProps) {
-  const nav = useNavigation(trace.steps.length)
+  const [speed, setSpeed] = useState(600)
+  const nav = useNavigation(trace.steps.length, speed)
   const step = trace.steps[nav.index]
   // El paso final de un runtime_error o step_limit es el único donde se muestra el error.
   const errorHere = step?.event === 'error' ? trace.error : null
@@ -34,6 +35,11 @@ export default function Visualizer({ code, trace, onEdit }: VisualizerProps) {
           canBack={nav.canBack}
           canForward={nav.canForward}
           onNavigate={nav.go}
+          playing={nav.playing}
+          onTogglePlay={nav.toggle}
+          speed={speed}
+          onSpeedChange={setSpeed}
+          onSeek={nav.seek}
         />
         {onEdit && <button onClick={onEdit}>Editar</button>}
       </header>

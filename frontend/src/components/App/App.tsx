@@ -3,6 +3,7 @@ import type { Trace } from '../../lib/trace'
 import { BackendError, fetchTrace } from '../../lib/api'
 import Visualizer from '../Visualizer/Visualizer'
 import Editor from '../Editor/Editor'
+import { EXAMPLES } from '../../lib/examples/examples'
 import '../../styles/App.css'
 
 interface AppProps {
@@ -53,6 +54,23 @@ export default function App({ initialCode = '' }: AppProps) {
         <button onClick={run} disabled={running}>
           {running ? 'Ejecutando…' : 'Ejecutar'}
         </button>
+        {/* value="" siempre: tras elegir vuelve a la opción inicial y se puede elegir el mismo otra vez */}
+        <select
+          aria-label="Ejemplos"
+          value=""
+          onChange={(e) => {
+            const example = EXAMPLES.find((x) => x.id === e.target.value)
+            if (!example) return
+            setCode(example.code)
+            setMarkedLine(null)
+            setProblem(null)
+          }}
+        >
+          <option value="">Cargar un ejemplo…</option>
+          {EXAMPLES.map((x) => (
+            <option key={x.id} value={x.id}>{x.title}</option>
+          ))}
+        </select>
       </header>
       <main className="editor">
         <Editor
