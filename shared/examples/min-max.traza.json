@@ -1,0 +1,1712 @@
+{
+  "status": "ok",
+  "error": null,
+  "steps": [
+    {
+      "line": 2,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 2,
+          "locals": []
+        }
+      ],
+      "globals": [],
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 11,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 11,
+          "locals": [
+            {
+              "name": "minmax",
+              "value": {
+                "type": "function",
+                "name": "minmax",
+                "line": 2
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 2,
+      "event": "call",
+      "stack": [
+        {
+          "name": "main",
+          "line": 11,
+          "locals": [
+            {
+              "name": "minmax",
+              "value": {
+                "type": "function",
+                "name": "minmax",
+                "line": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "minmax",
+          "line": 2,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "integer",
+                "value": 1
+              },
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 2
+              },
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 3
+              },
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 4
+              },
+              "value": {
+                "type": "integer",
+                "value": 7
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 3,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 11,
+          "locals": [
+            {
+              "name": "minmax",
+              "value": {
+                "type": "function",
+                "name": "minmax",
+                "line": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "minmax",
+          "line": 3,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "integer",
+                "value": 1
+              },
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 2
+              },
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 3
+              },
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 4
+              },
+              "value": {
+                "type": "integer",
+                "value": 7
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 4,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 11,
+          "locals": [
+            {
+              "name": "minmax",
+              "value": {
+                "type": "function",
+                "name": "minmax",
+                "line": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "minmax",
+          "line": 4,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "min",
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "name": "max",
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "name": "i",
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "integer",
+                "value": 1
+              },
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 2
+              },
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 3
+              },
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 4
+              },
+              "value": {
+                "type": "integer",
+                "value": 7
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 5,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 11,
+          "locals": [
+            {
+              "name": "minmax",
+              "value": {
+                "type": "function",
+                "name": "minmax",
+                "line": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "minmax",
+          "line": 5,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "min",
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "name": "max",
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "name": "i",
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "integer",
+                "value": 1
+              },
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 2
+              },
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 3
+              },
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 4
+              },
+              "value": {
+                "type": "integer",
+                "value": 7
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 6,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 11,
+          "locals": [
+            {
+              "name": "minmax",
+              "value": {
+                "type": "function",
+                "name": "minmax",
+                "line": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "minmax",
+          "line": 6,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "min",
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "name": "max",
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "name": "i",
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "integer",
+                "value": 1
+              },
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 2
+              },
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 3
+              },
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 4
+              },
+              "value": {
+                "type": "integer",
+                "value": 7
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 6,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 11,
+          "locals": [
+            {
+              "name": "minmax",
+              "value": {
+                "type": "function",
+                "name": "minmax",
+                "line": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "minmax",
+          "line": 6,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "min",
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "name": "max",
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "name": "i",
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "integer",
+                "value": 1
+              },
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 2
+              },
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 3
+              },
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 4
+              },
+              "value": {
+                "type": "integer",
+                "value": 7
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 4,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 11,
+          "locals": [
+            {
+              "name": "minmax",
+              "value": {
+                "type": "function",
+                "name": "minmax",
+                "line": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "minmax",
+          "line": 4,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "min",
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "name": "max",
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "name": "i",
+              "value": {
+                "type": "integer",
+                "value": 3
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "integer",
+                "value": 1
+              },
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 2
+              },
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 3
+              },
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 4
+              },
+              "value": {
+                "type": "integer",
+                "value": 7
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 5,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 11,
+          "locals": [
+            {
+              "name": "minmax",
+              "value": {
+                "type": "function",
+                "name": "minmax",
+                "line": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "minmax",
+          "line": 5,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "min",
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "name": "max",
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "name": "i",
+              "value": {
+                "type": "integer",
+                "value": 3
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "integer",
+                "value": 1
+              },
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 2
+              },
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 3
+              },
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 4
+              },
+              "value": {
+                "type": "integer",
+                "value": 7
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 5,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 11,
+          "locals": [
+            {
+              "name": "minmax",
+              "value": {
+                "type": "function",
+                "name": "minmax",
+                "line": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "minmax",
+          "line": 5,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "min",
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "name": "max",
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "name": "i",
+              "value": {
+                "type": "integer",
+                "value": 3
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "integer",
+                "value": 1
+              },
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 2
+              },
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 3
+              },
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 4
+              },
+              "value": {
+                "type": "integer",
+                "value": 7
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 6,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 11,
+          "locals": [
+            {
+              "name": "minmax",
+              "value": {
+                "type": "function",
+                "name": "minmax",
+                "line": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "minmax",
+          "line": 6,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "min",
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "name": "max",
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "name": "i",
+              "value": {
+                "type": "integer",
+                "value": 3
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "integer",
+                "value": 1
+              },
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 2
+              },
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 3
+              },
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 4
+              },
+              "value": {
+                "type": "integer",
+                "value": 7
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 4,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 11,
+          "locals": [
+            {
+              "name": "minmax",
+              "value": {
+                "type": "function",
+                "name": "minmax",
+                "line": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "minmax",
+          "line": 4,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "min",
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "name": "max",
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "name": "i",
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "integer",
+                "value": 1
+              },
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 2
+              },
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 3
+              },
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 4
+              },
+              "value": {
+                "type": "integer",
+                "value": 7
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 5,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 11,
+          "locals": [
+            {
+              "name": "minmax",
+              "value": {
+                "type": "function",
+                "name": "minmax",
+                "line": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "minmax",
+          "line": 5,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "min",
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "name": "max",
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "name": "i",
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "integer",
+                "value": 1
+              },
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 2
+              },
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 3
+              },
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 4
+              },
+              "value": {
+                "type": "integer",
+                "value": 7
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 6,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 11,
+          "locals": [
+            {
+              "name": "minmax",
+              "value": {
+                "type": "function",
+                "name": "minmax",
+                "line": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "minmax",
+          "line": 6,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "min",
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "name": "max",
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "name": "i",
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "integer",
+                "value": 1
+              },
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 2
+              },
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 3
+              },
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 4
+              },
+              "value": {
+                "type": "integer",
+                "value": 7
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 4,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 11,
+          "locals": [
+            {
+              "name": "minmax",
+              "value": {
+                "type": "function",
+                "name": "minmax",
+                "line": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "minmax",
+          "line": 4,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "min",
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "name": "max",
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "integer",
+                "value": 1
+              },
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 2
+              },
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 3
+              },
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 4
+              },
+              "value": {
+                "type": "integer",
+                "value": 7
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 8,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 11,
+          "locals": [
+            {
+              "name": "minmax",
+              "value": {
+                "type": "function",
+                "name": "minmax",
+                "line": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "minmax",
+          "line": 8,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "min",
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "name": "max",
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "integer",
+                "value": 1
+              },
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 2
+              },
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 3
+              },
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 4
+              },
+              "value": {
+                "type": "integer",
+                "value": 7
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 8,
+      "event": "return",
+      "stack": [
+        {
+          "name": "main",
+          "line": 11,
+          "locals": [
+            {
+              "name": "minmax",
+              "value": {
+                "type": "function",
+                "name": "minmax",
+                "line": 2
+              }
+            }
+          ]
+        },
+        {
+          "name": "minmax",
+          "line": 8,
+          "locals": [
+            {
+              "name": "t",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "min",
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "name": "max",
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            }
+          ],
+          "returnValues": [
+            {
+              "type": "integer",
+              "value": 2
+            },
+            {
+              "type": "integer",
+              "value": 9
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "integer",
+                "value": 1
+              },
+              "value": {
+                "type": "integer",
+                "value": 4
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 2
+              },
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 3
+              },
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "key": {
+                "type": "integer",
+                "value": 4
+              },
+              "value": {
+                "type": "integer",
+                "value": 7
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 12,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 12,
+          "locals": [
+            {
+              "name": "minmax",
+              "value": {
+                "type": "function",
+                "name": "minmax",
+                "line": 2
+              }
+            },
+            {
+              "name": "lo",
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "name": "hi",
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": null,
+      "event": "end",
+      "stack": [
+        {
+          "name": "main",
+          "line": 12,
+          "locals": [
+            {
+              "name": "minmax",
+              "value": {
+                "type": "function",
+                "name": "minmax",
+                "line": 2
+              }
+            },
+            {
+              "name": "lo",
+              "value": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "name": "hi",
+              "value": {
+                "type": "integer",
+                "value": 9
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {},
+      "stdout": "2\t9\n"
+    }
+  ]
+}

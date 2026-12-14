@@ -1,0 +1,86 @@
+{
+  "status": "runtime_error",
+  "error": {
+    "line": 4,
+    "message": "attempt to index a nil value"
+  },
+  "steps": [
+    {
+      "line": 2,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 2,
+          "locals": []
+        }
+      ],
+      "globals": [],
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 3,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 3,
+          "locals": [
+            {
+              "name": "persona",
+              "value": {
+                "type": "nil"
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 4,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 4,
+          "locals": [
+            {
+              "name": "persona",
+              "value": {
+                "type": "nil"
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {},
+      "stdout": "antes del error\n"
+    },
+    {
+      "line": 4,
+      "event": "error",
+      "stack": [
+        {
+          "name": "main",
+          "line": 4,
+          "locals": [
+            {
+              "name": "persona",
+              "value": {
+                "type": "nil"
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {},
+      "stdout": "antes del error\n"
+    }
+  ]
+}

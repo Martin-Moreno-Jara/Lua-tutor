@@ -1,0 +1,984 @@
+{
+  "status": "ok",
+  "error": null,
+  "steps": [
+    {
+      "line": 2,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 2,
+          "locals": []
+        }
+      ],
+      "globals": [],
+      "heap": {},
+      "stdout": ""
+    },
+    {
+      "line": 3,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 3,
+          "locals": [
+            {
+              "name": "edades",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "string",
+                "value": "ana"
+              },
+              "value": {
+                "type": "integer",
+                "value": 30
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "luis"
+              },
+              "value": {
+                "type": "integer",
+                "value": 25
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "eva"
+              },
+              "value": {
+                "type": "integer",
+                "value": 41
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 5,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 5,
+          "locals": [
+            {
+              "name": "edades",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "total",
+              "value": {
+                "type": "integer",
+                "value": 0
+              }
+            },
+            {
+              "name": "nombre",
+              "value": {
+                "type": "string",
+                "value": "ana"
+              }
+            },
+            {
+              "name": "edad",
+              "value": {
+                "type": "integer",
+                "value": 30
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "string",
+                "value": "ana"
+              },
+              "value": {
+                "type": "integer",
+                "value": 30
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "luis"
+              },
+              "value": {
+                "type": "integer",
+                "value": 25
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "eva"
+              },
+              "value": {
+                "type": "integer",
+                "value": 41
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 6,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 6,
+          "locals": [
+            {
+              "name": "edades",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "total",
+              "value": {
+                "type": "integer",
+                "value": 0
+              }
+            },
+            {
+              "name": "nombre",
+              "value": {
+                "type": "string",
+                "value": "ana"
+              }
+            },
+            {
+              "name": "edad",
+              "value": {
+                "type": "integer",
+                "value": 30
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "string",
+                "value": "ana"
+              },
+              "value": {
+                "type": "integer",
+                "value": 30
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "luis"
+              },
+              "value": {
+                "type": "integer",
+                "value": 25
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "eva"
+              },
+              "value": {
+                "type": "integer",
+                "value": 41
+              }
+            }
+          ]
+        }
+      },
+      "stdout": ""
+    },
+    {
+      "line": 7,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 7,
+          "locals": [
+            {
+              "name": "edades",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "total",
+              "value": {
+                "type": "integer",
+                "value": 0
+              }
+            },
+            {
+              "name": "nombre",
+              "value": {
+                "type": "string",
+                "value": "ana"
+              }
+            },
+            {
+              "name": "edad",
+              "value": {
+                "type": "integer",
+                "value": 30
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "string",
+                "value": "ana"
+              },
+              "value": {
+                "type": "integer",
+                "value": 30
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "luis"
+              },
+              "value": {
+                "type": "integer",
+                "value": 25
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "eva"
+              },
+              "value": {
+                "type": "integer",
+                "value": 41
+              }
+            }
+          ]
+        }
+      },
+      "stdout": "ana\t30\n"
+    },
+    {
+      "line": 5,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 5,
+          "locals": [
+            {
+              "name": "edades",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "total",
+              "value": {
+                "type": "integer",
+                "value": 30
+              }
+            },
+            {
+              "name": "nombre",
+              "value": {
+                "type": "string",
+                "value": "luis"
+              }
+            },
+            {
+              "name": "edad",
+              "value": {
+                "type": "integer",
+                "value": 25
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "string",
+                "value": "ana"
+              },
+              "value": {
+                "type": "integer",
+                "value": 30
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "luis"
+              },
+              "value": {
+                "type": "integer",
+                "value": 25
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "eva"
+              },
+              "value": {
+                "type": "integer",
+                "value": 41
+              }
+            }
+          ]
+        }
+      },
+      "stdout": "ana\t30\n"
+    },
+    {
+      "line": 6,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 6,
+          "locals": [
+            {
+              "name": "edades",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "total",
+              "value": {
+                "type": "integer",
+                "value": 30
+              }
+            },
+            {
+              "name": "nombre",
+              "value": {
+                "type": "string",
+                "value": "luis"
+              }
+            },
+            {
+              "name": "edad",
+              "value": {
+                "type": "integer",
+                "value": 25
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "string",
+                "value": "ana"
+              },
+              "value": {
+                "type": "integer",
+                "value": 30
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "luis"
+              },
+              "value": {
+                "type": "integer",
+                "value": 25
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "eva"
+              },
+              "value": {
+                "type": "integer",
+                "value": 41
+              }
+            }
+          ]
+        }
+      },
+      "stdout": "ana\t30\n"
+    },
+    {
+      "line": 7,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 7,
+          "locals": [
+            {
+              "name": "edades",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "total",
+              "value": {
+                "type": "integer",
+                "value": 30
+              }
+            },
+            {
+              "name": "nombre",
+              "value": {
+                "type": "string",
+                "value": "luis"
+              }
+            },
+            {
+              "name": "edad",
+              "value": {
+                "type": "integer",
+                "value": 25
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "string",
+                "value": "ana"
+              },
+              "value": {
+                "type": "integer",
+                "value": 30
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "luis"
+              },
+              "value": {
+                "type": "integer",
+                "value": 25
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "eva"
+              },
+              "value": {
+                "type": "integer",
+                "value": 41
+              }
+            }
+          ]
+        }
+      },
+      "stdout": "ana\t30\nluis\t25\n"
+    },
+    {
+      "line": 5,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 5,
+          "locals": [
+            {
+              "name": "edades",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "total",
+              "value": {
+                "type": "integer",
+                "value": 55
+              }
+            },
+            {
+              "name": "nombre",
+              "value": {
+                "type": "string",
+                "value": "eva"
+              }
+            },
+            {
+              "name": "edad",
+              "value": {
+                "type": "integer",
+                "value": 41
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "string",
+                "value": "ana"
+              },
+              "value": {
+                "type": "integer",
+                "value": 30
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "luis"
+              },
+              "value": {
+                "type": "integer",
+                "value": 25
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "eva"
+              },
+              "value": {
+                "type": "integer",
+                "value": 41
+              }
+            }
+          ]
+        }
+      },
+      "stdout": "ana\t30\nluis\t25\n"
+    },
+    {
+      "line": 6,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 6,
+          "locals": [
+            {
+              "name": "edades",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "total",
+              "value": {
+                "type": "integer",
+                "value": 55
+              }
+            },
+            {
+              "name": "nombre",
+              "value": {
+                "type": "string",
+                "value": "eva"
+              }
+            },
+            {
+              "name": "edad",
+              "value": {
+                "type": "integer",
+                "value": 41
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "string",
+                "value": "ana"
+              },
+              "value": {
+                "type": "integer",
+                "value": 30
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "luis"
+              },
+              "value": {
+                "type": "integer",
+                "value": 25
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "eva"
+              },
+              "value": {
+                "type": "integer",
+                "value": 41
+              }
+            }
+          ]
+        }
+      },
+      "stdout": "ana\t30\nluis\t25\n"
+    },
+    {
+      "line": 7,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 7,
+          "locals": [
+            {
+              "name": "edades",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "total",
+              "value": {
+                "type": "integer",
+                "value": 55
+              }
+            },
+            {
+              "name": "nombre",
+              "value": {
+                "type": "string",
+                "value": "eva"
+              }
+            },
+            {
+              "name": "edad",
+              "value": {
+                "type": "integer",
+                "value": 41
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "string",
+                "value": "ana"
+              },
+              "value": {
+                "type": "integer",
+                "value": 30
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "luis"
+              },
+              "value": {
+                "type": "integer",
+                "value": 25
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "eva"
+              },
+              "value": {
+                "type": "integer",
+                "value": 41
+              }
+            }
+          ]
+        }
+      },
+      "stdout": "ana\t30\nluis\t25\neva\t41\n"
+    },
+    {
+      "line": 5,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 5,
+          "locals": [
+            {
+              "name": "edades",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "total",
+              "value": {
+                "type": "integer",
+                "value": 96
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "string",
+                "value": "ana"
+              },
+              "value": {
+                "type": "integer",
+                "value": 30
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "luis"
+              },
+              "value": {
+                "type": "integer",
+                "value": 25
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "eva"
+              },
+              "value": {
+                "type": "integer",
+                "value": 41
+              }
+            }
+          ]
+        }
+      },
+      "stdout": "ana\t30\nluis\t25\neva\t41\n"
+    },
+    {
+      "line": 10,
+      "event": "line",
+      "stack": [
+        {
+          "name": "main",
+          "line": 10,
+          "locals": [
+            {
+              "name": "edades",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "total",
+              "value": {
+                "type": "integer",
+                "value": 96
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "string",
+                "value": "ana"
+              },
+              "value": {
+                "type": "integer",
+                "value": 30
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "luis"
+              },
+              "value": {
+                "type": "integer",
+                "value": 25
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "eva"
+              },
+              "value": {
+                "type": "integer",
+                "value": 41
+              }
+            }
+          ]
+        }
+      },
+      "stdout": "ana\t30\nluis\t25\neva\t41\n"
+    },
+    {
+      "line": null,
+      "event": "end",
+      "stack": [
+        {
+          "name": "main",
+          "line": 10,
+          "locals": [
+            {
+              "name": "edades",
+              "value": {
+                "type": "table",
+                "ref": 1
+              }
+            },
+            {
+              "name": "total",
+              "value": {
+                "type": "integer",
+                "value": 96
+              }
+            }
+          ]
+        }
+      ],
+      "globals": [],
+      "heap": {
+        "1": {
+          "type": "table",
+          "entries": [
+            {
+              "key": {
+                "type": "string",
+                "value": "ana"
+              },
+              "value": {
+                "type": "integer",
+                "value": 30
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "luis"
+              },
+              "value": {
+                "type": "integer",
+                "value": 25
+              }
+            },
+            {
+              "key": {
+                "type": "string",
+                "value": "eva"
+              },
+              "value": {
+                "type": "integer",
+                "value": 41
+              }
+            }
+          ]
+        }
+      },
+      "stdout": "ana\t30\nluis\t25\neva\t41\ntotal\t96\n"
+    }
+  ]
+}

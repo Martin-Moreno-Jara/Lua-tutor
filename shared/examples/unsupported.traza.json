@@ -1,0 +1,18 @@
+{
+  "status": "unsupported",
+  "error": {
+    "line": 2,
+    "message": "goto no está soportado en el visualizador"
+  },
+  "steps": [],
+  "errors": [
+    {
+      "line": 2,
+      "message": "goto no está soportado en el visualizador"
+    },
+    {
+      "line": 4,
+      "message": "las etiquetas (::nombre::) no están soportadas en el visualizador"
+    }
+  ]
+}

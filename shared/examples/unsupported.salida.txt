@@ -1,0 +1,2 @@
+Construcción no soportada (línea 2): goto no está soportado en el visualizador
+Construcción no soportada (línea 4): las etiquetas (::nombre::) no están soportadas en el visualizador

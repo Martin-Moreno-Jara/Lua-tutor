@@ -1,0 +1,4 @@
+ana	30
+luis	25
+eva	41
+total	96

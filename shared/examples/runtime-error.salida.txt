@@ -1,0 +1,2 @@
+antes del error
+Error en la línea 4: attempt to index a nil value
